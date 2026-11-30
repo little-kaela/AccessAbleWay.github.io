@@ -93,6 +93,7 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 .search-action { min-width: 132px; }
 .search-action span:first-child { font-size: 18px; line-height: 1; }
 .quick-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.page-intro .request-place-open { width: auto; min-height: 38px; margin: 16px 0 0; padding: 0 13px; }
 .filter-label { margin-right: 3px; color: var(--muted); font-size: 10px; }
 .filter-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 11px; border: 1px solid var(--green-pale); border-radius: 20px; background: var(--white); color: var(--muted); font-size: 10px; font-weight: 500; cursor: pointer; transition: all .16s ease; }
 .filter-chip:hover { border-color: var(--green); }
@@ -128,7 +129,7 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 .rating-mini { flex: 0 0 auto; color: var(--blue-dark); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .rating-mini .star { margin-right: 2px; }
 .place-address { overflow: hidden; margin: 5px 0 10px; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.place-meta { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding-top: 9px; border-top: 1px solid var(--green-pale); }
+.place-meta { display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding-top: 9px; border-top: 1px solid var(--green-pale); }
 .access-badge { display: inline-flex; align-items: center; gap: 4px; max-width: 74%; padding: 4px 7px; border-radius: 4px; font-size: 8px; font-weight: 600; line-height: 1.2; }
 .access-badge.known { background: var(--green-pale); color: var(--green-dark); }
 .access-badge.partial { background: var(--blue-pale); color: var(--blue-dark); }
@@ -143,6 +144,24 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .data-note { display: flex; align-items: flex-start; gap: 7px; margin: 16px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
 .data-note > span:first-child { color: var(--faint); font-size: 12px; }
+.survey-card { max-width: 760px; margin-top: 24px; padding: 22px; border: 1px solid var(--green-pale); border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
+.survey-form { display: grid; gap: 18px; }
+.survey-question { display: grid; gap: 8px; margin: 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--green-pale); }
+.survey-question:first-child { padding-top: 0; border-top: 0; }
+.survey-question legend, .survey-question > label { color: var(--ink); font-size: 12px; font-weight: 700; }
+.survey-question legend { padding: 0; }
+.survey-rating-question { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.survey-question select, .survey-question textarea { width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid var(--green-pale); border-radius: 6px; background: var(--white); color: var(--ink); font-size: 11px; }
+.survey-question textarea { resize: vertical; }
+.survey-question select:focus-visible, .survey-question textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.survey-rating-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.survey-rating-options label { position: relative; display: grid; justify-items: center; gap: 4px; min-width: 43px; color: var(--muted); font-size: 9px; text-align: center; cursor: pointer; }
+.survey-rating-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.survey-rating-options label > span { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--green-pale); border-radius: 50%; background: var(--white); color: var(--green-dark); font-size: 12px; font-weight: 700; }
+.survey-rating-options input:checked + span { border-color: var(--green-dark); background: var(--green-dark); color: var(--white); }
+.survey-rating-options input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+.survey-rating-options small { font-size: 8px; line-height: 1.3; }
+.survey-submit { width: 100%; min-height: 46px; }
 .app-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 38px; padding: 15px 0 22px; border-top: 1px solid var(--green-pale); color: var(--muted); font-size: 9px; }
 .app-footer span span { padding: 0 3px; }
 
@@ -189,22 +208,33 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 
 /* Dialogs */
 .app-dialog { position: fixed; inset: 50% auto auto 50%; width: min(440px,calc(100vw - 32px)); max-height: min(88vh,780px); overflow: auto; transform: translate(-50%,-50%); padding: 24px; border: 1px solid var(--green-pale); border-radius: 13px; background: var(--white); color: var(--ink); box-shadow: 0 24px 80px rgba(37,17,1,.25); }
+#detail-dialog { width: min(820px,calc(100vw - 32px)); max-height: min(90vh,820px); padding: 22px; }
 .app-dialog::backdrop { background: rgba(25,41,33,.43); backdrop-filter: blur(2px); }
 .dialog-close { position: absolute; top: 13px; right: 15px; display: grid; width: 29px; height: 29px; place-items: center; border: 0; border-radius: 50%; background: var(--green-pale); color: var(--green-dark); font-size: 21px; line-height: 1; cursor: pointer; }
 .app-dialog h2 { margin: 11px 0 6px; font-size: 22px; letter-spacing: -.8px; }
+.welcome-dialog { width: min(520px,calc(100vw - 32px)); }
+.welcome-dialog .small-eyebrow { white-space: nowrap; }
+.welcome-dialog h2 { margin-right: 0; font-size: clamp(14px,4.2vw,22px); white-space: nowrap; }
+.welcome-message { display: grid; gap: 12px; margin: 12px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.welcome-message p { margin: 0; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.welcome-actions button { flex: 1 1 150px; }
 .dialog-intro { margin: 0 25px 19px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .report-dialog form { display: grid; gap: 8px; }
+.place-request-dialog form { display: grid; gap: 8px; }
 .report-map-help { margin: -4px 0 0; color: var(--muted); font-size: 9px; }
 .report-location-map { z-index: 0; height: 210px; border: 1px solid var(--green-pale); border-radius: 6px; }
 .report-location-actions { display: flex; align-items: center; gap: 10px; }
 .report-location-actions .outline-button { width: auto; min-height: 34px; margin: 0; padding: 0 10px; font-size: 9px; white-space: nowrap; }
 #report-coordinates { color: var(--muted); font-size: 9px; }
 .report-dialog label { margin-top: 5px; color: var(--ink); font-size: 10px; font-weight: 700; }
+.place-request-dialog label { margin-top: 5px; color: var(--ink); font-size: 10px; font-weight: 700; }
 .required { color: var(--blue-dark); }
 .optional { color: var(--muted); font-size: 9px; font-weight: 400; }
 .report-dialog input[type="text"], .report-dialog select, .report-dialog textarea { width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid var(--green-pale); border-radius: 6px; background: var(--white); color: var(--ink); font-size: 10px; }
+.place-request-dialog input[type="text"], .place-request-dialog select, .place-request-dialog textarea { width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid var(--green-pale); border-radius: 6px; background: var(--white); color: var(--ink); font-size: 10px; }
 .report-dialog textarea { resize: vertical; }
-.report-dialog input::placeholder, .report-dialog textarea::placeholder { color: var(--muted); }
+.report-dialog input::placeholder, .report-dialog textarea::placeholder, .place-request-dialog input::placeholder, .place-request-dialog textarea::placeholder { color: var(--muted); }
 .photo-upload { display: grid; gap: 6px; margin-top: 3px; }
 .photo-upload input[type="file"] { width: 100%; color: var(--muted); font-size: 9px; }
 .photo-upload input::file-selector-button { padding: 7px 10px; border: 1px solid var(--green-pale); border-radius: 5px; background: var(--paper); color: var(--green-dark); font-size: 9px; font-weight: 700; cursor: pointer; }
@@ -215,14 +245,59 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 .form-submit { width: 100%; margin-top: 3px; }
 .detail-kicker { margin: 7px 0 0; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
 .detail-address { color: var(--muted); font-size: 10px; line-height: 1.5; }
-.detail-access { display: flex; align-items: center; gap: 8px; margin: 13px 0; padding: 11px; border-radius: 7px; background: var(--green-pale); color: var(--muted); font-size: 10px; line-height: 1.5; }
-.detail-access strong { display: block; margin-bottom: 2px; color: var(--ink); }
-.detail-access .access-badge { max-width: none; white-space: nowrap; }
+.business-description { margin: 11px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .detail-disclaimer { margin: 0 0 18px; color: var(--muted); font-size: 9px; line-height: 1.55; }
+.business-detail { display: grid; gap: 18px; }
+.business-gallery { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 12px; }
+.business-photo-thumbnails { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(92px,1fr)); gap: 10px; }
+.business-photo { position: relative; display: block; min-width: 0; min-height: 92px; overflow: hidden; padding: 0; border: 1px solid var(--green-pale); border-radius: 3px; background: #d8d8d8; }
+.business-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.business-photo-main { min-height: 196px; }
+.business-photo-placeholder { background-color: #d8d8d8; }
+.business-photo-placeholder::before, .business-photo-placeholder::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
+.business-photo-placeholder::before { background: linear-gradient(45deg, transparent 49.7%, #666 49.9%, #666 50.1%, transparent 50.3%); }
+.business-photo-placeholder::after { background: linear-gradient(-45deg, transparent 49.7%, #666 49.9%, #666 50.1%, transparent 50.3%); }
+.business-photo-add, .photo-more { display: grid; place-items: center; border: 0; background: #999; color: #fff; font-size: 34px; font-weight: 700; cursor: pointer; }
+.business-photo-add:hover, .photo-more:hover { background: var(--green-dark); }
+.photo-more { font-size: 23px; }
+.business-info-grid { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: 20px; align-items: start; }
+.business-overview h2 { margin: 4px 0 5px; font-size: 21px; line-height: 1.25; }
+.business-overview .detail-kicker { font-size: 10px; }
+.business-overview .detail-address { font-size: 12px; }
+.business-overall-rating { display: flex; align-items: center; gap: 8px; margin: 10px 0 13px; }
+.business-overall-rating > span { color: var(--green-dark); font-size: 22px; letter-spacing: 1px; }
+.business-overall-rating strong { font-size: 13px; }
+.business-overall-rating small { color: var(--muted); font-size: 10px; }
+.business-section-title { margin: 12px 0 8px; font-size: 15px; }
+.feature-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.feature-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 5px; background: var(--green-pale); color: var(--ink); font-size: 11px; }
+.feature-chip small { display: grid; min-width: 17px; height: 17px; place-items: center; border-radius: 50%; background: var(--white); color: var(--green-dark); font-size: 9px; font-weight: 700; }
+.feature-empty, .feature-disclaimer { margin: 4px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.feature-disclaimer { margin-top: 8px; }
+.business-ratings { min-width: 0; padding: 0 14px 14px; border: 1px solid var(--faint); }
+.business-ratings > .business-section-title { margin: 0 -14px 5px; padding: 8px 14px; border-bottom: 1px solid var(--green-pale); text-align: center; }
+.business-review-list { max-height: 215px; overflow-y: auto; }
+.business-review { padding: 8px 2px; border-bottom: 1px solid var(--green); }
+.business-review-heading { display: flex; align-items: center; gap: 7px; color: var(--green-dark); font-size: 12px; }
+.business-review-heading > span { font-size: 18px; }
+.business-review-heading > span:last-child { margin-left: auto; color: var(--muted); font-size: 9px; }
+.business-review p { margin: 3px 0 0 26px; font-size: 12px; line-height: 1.45; }
 .review-form { padding-top: 14px; border-top: 1px solid var(--green-pale); }
 .review-form h3 { margin: 0 0 10px; font-family: Inter, "Segoe UI", sans-serif; font-size: 12px; }
 .review-form label { display: block; margin: 9px 0 5px; color: var(--ink); font-size: 9px; font-weight: 700; }
 .review-form textarea { width: 100%; padding: 9px; border: 1px solid var(--green-pale); border-radius: 6px; resize: vertical; font-size: 10px; }
+.review-form .photo-upload { margin-top: 8px; }
+.review-form .photo-upload label { margin: 0; }
+.review-form .photo-upload input[type="file"] { width: 100%; color: var(--muted); font-size: 9px; }
+.review-form .photo-upload input::file-selector-button { padding: 7px 10px; border: 1px solid var(--green-pale); border-radius: 5px; background: var(--paper); color: var(--green-dark); font-size: 9px; font-weight: 700; cursor: pointer; }
+.feature-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.feature-option { display: inline-flex !important; align-items: center; gap: 5px; min-height: 29px; margin: 0 !important; padding: 4px 8px; border: 1px solid var(--green-pale); border-radius: 5px; background: var(--white); font-size: 11px !important; font-weight: 500 !important; cursor: pointer; }
+.feature-option.selected { border-color: var(--green); background: var(--green-pale); color: var(--green-dark); }
+.feature-option input { margin: 0; accent-color: var(--green-dark); }
+.business-ratings .review-form label { font-size: 11px; }
+.business-ratings .review-form textarea { font-size: 12px; }
+.business-ratings .review-form .upload-help { font-size: 9px; }
+.business-ratings .rate-business-open { width: 100%; margin-top: 12px; }
 .star-picker { display: flex; gap: 4px; }
 .star-picker button { padding: 0 2px; border: 0; background: transparent; color: var(--green-pale); font-size: 23px; cursor: pointer; }
 .star-picker button.active, .star-picker button:hover { color: var(--blue); }
@@ -285,6 +360,7 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 
   /* Main column */
   .main-content { margin-left: 0; padding: 0 24px; }
+  .page-intro .request-place-open { min-height: 44px; }
   .topbar { height: auto; min-height: 60px; flex-wrap: wrap; gap: 6px 16px; padding: 8px 0; }
   .breadcrumb { min-width: 0; font-size: 14px; }
   .local-status { font-size: 14px; }
@@ -325,6 +401,14 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
   .empty-state p { font-size: 16px; }
   .data-note { font-size: 14px; }
   .data-note > span:first-child { font-size: 16px; }
+  .survey-card { padding: 18px; }
+  .survey-question legend, .survey-question > label { font-size: 16px; }
+  .survey-question select, .survey-question textarea { min-height: 44px; font-size: 16px; }
+  .survey-rating-options { gap: 8px; }
+  .survey-rating-options label { min-width: 44px; font-size: 12px; }
+  .survey-rating-options label > span { width: 44px; height: 44px; font-size: 16px; }
+  .survey-rating-options small { font-size: 10px; }
+  .survey-submit { min-height: 48px; }
   .app-footer { flex-direction: column; gap: 5px; margin-top: 30px; padding-bottom: max(20px, env(safe-area-inset-bottom)); font-size: 14px; }
 
   /* Community map */
@@ -348,31 +432,51 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 
   /* Dialogs and toast */
   .app-dialog { max-height: min(88dvh, 780px); }
+  #detail-dialog { max-height: min(90dvh, 820px); padding: 21px 17px; }
   .dialog-close { top: 10px; right: 10px; width: 44px; height: 44px; font-size: 26px; }
   .app-dialog .small-eyebrow { margin-right: 44px; }
   .app-dialog h2 { margin-right: 44px; font-size: 24px; }
+  .welcome-dialog h2 { margin-right: 0; font-size: clamp(14px,4.2vw,22px); }
   .dialog-intro { margin-right: 0; font-size: 16px; }
   .report-dialog label { font-size: 16px; }
+  .place-request-dialog label { font-size: 16px; }
   .optional { font-size: 14px; }
   .report-dialog input[type="text"], .report-dialog select, .report-dialog textarea { min-height: 44px; font-size: 16px; }
+  .place-request-dialog input[type="text"], .place-request-dialog select, .place-request-dialog textarea { min-height: 44px; font-size: 16px; }
   .photo-upload input[type="file"] { font-size: 16px; }
   .photo-upload input::file-selector-button { min-height: 44px; padding: 8px 14px; font-size: 16px; }
   .upload-help, .photo-name { font-size: 14px; }
   .form-consent { font-size: 14px; }
   .detail-kicker { font-size: 12px; }
   .detail-address { font-size: 16px; }
-  .detail-access { flex-wrap: wrap; align-items: flex-start; font-size: 16px; }
-  .detail-access .access-badge { white-space: normal; }
-  .detail-access p { margin: 6px 0 0; }
+  .business-description { font-size: 16px; }
   .detail-disclaimer { font-size: 16px; }
   .review-form h3 { font-size: 18px; }
   .review-form label { font-size: 16px; }
   .review-form textarea { font-size: 16px; }
+  .review-form .photo-upload label { font-size: 16px; }
+  .review-form .photo-upload input[type="file"] { font-size: 16px; }
+  .review-form .photo-upload input::file-selector-button { min-height: 44px; padding: 8px 14px; font-size: 16px; }
+  .business-gallery { grid-template-columns: 1fr; }
+  .business-photo-main { min-height: 210px; }
+  .business-photo-thumbnails { grid-template-rows: repeat(2,minmax(70px,1fr)); gap: 7px; }
+  .business-info-grid { grid-template-columns: 1fr; gap: 15px; }
+  .business-overview h2 { font-size: 24px; }
+  .business-section-title { font-size: 18px; }
+  .feature-chip { min-height: 36px; font-size: 14px; }
+  .feature-empty, .feature-disclaimer, .business-review p { font-size: 14px; }
+  .feature-option { min-height: 40px; font-size: 14px !important; }
+  .business-ratings .review-form label { font-size: 16px; }
+  .business-ratings .review-form textarea { font-size: 16px; }
+  .business-ratings .review-form .upload-help { font-size: 14px; }
+  .business-review-heading { font-size: 14px; }
+  .business-review-heading > span:last-child { font-size: 12px; }
   .star-picker { gap: 2px; }
   .star-picker button { width: 44px; height: 44px; padding: 0; font-size: 28px; }
   .review-summary { flex-wrap: wrap; font-size: 16px; }
   .community-note p { font-size: 16px; }
   .community-note .note-rating { font-size: 13px; }
+  .community-photos img { height: 160px; }
   .toast { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; max-width: none; font-size: 16px; }
 }
 

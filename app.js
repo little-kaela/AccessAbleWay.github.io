@@ -1,5 +1,33 @@
 const DIRECTORY_URL = "./omaha_businesses_glide.csv";
 const REPORT_LIFETIME_HOURS = 72;
+const PHOTO_BUCKET = "community-photos";
+const MAX_COMMUNITY_PHOTOS = 3;
+const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_EXTENSIONS = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const ACCESSIBILITY_FEATURES = [
+  "Step-free entrance",
+  "Wheelchair ramp",
+  "Accessible restroom",
+  "Accessible parking",
+  "Automatic door",
+  "Elevator",
+  "Wide aisles",
+  "Wheelchair seating",
+];
+const LISTING_ISSUE_TYPES = [
+  "Incorrect business name",
+  "Incorrect address or location",
+  "Business closed or moved",
+  "Incorrect phone, website, or contact information",
+  "Incorrect category or other details",
+  "Accessibility information is incorrect",
+  "Duplicate listing",
+  "Other",
+];
 const STORAGE_KEYS = {
   ratings: "openway-omaha-ratings-v1",
   reports: "openway-omaha-reports-v1",
@@ -18,7 +46,10 @@ const CATEGORY_MATCHES = {
   coffee: ["cafe", "coffee", "bakery", "tea", "restaurant"],
   outdoors: ["park", "garden", "playground", "nature", "campground", "recreation", "sports", "trail"],
   culture: ["museum", "art", "gallery", "theatre", "theater", "cinema", "music", "library", "historic", "culture"],
-  shopping: ["shop", "store", "market", "clothes", "books", "department", "mall", "supermarket", "gift"],
+  shopping: ["shop", "store", "market", "clothes", "clothing", "books", "department", "mall", "supermarket", "gift", "boutique", "fashion", "shoes", "accessories", "jewelry", "electronics", "hardware", "variety"],
+  grocery: ["grocery", "supermarket", "convenience", "greengrocer", "food market", "butcher"],
+  clothing: ["clothes", "clothing", "apparel", "fashion", "shoes", "boutique"],
+  entertainment: ["cinema", "theatre", "theater", "music venue", "events venue", "nightclub", "casino", "bowling", "arcade", "amusement", "games", "video games"],
   community: ["library", "community", "social facility", "place of worship", "government", "civic", "arts"],
 };
 const CATEGORY_ICONS = {
@@ -36,6 +67,7 @@ const state = {
   activeView: "explore",
   selectedRating: 0,
   activePlaceId: null,
+  ratingExtrasAvailable: null,
 };
 
 const supabaseSettings = window.ACCESSABLE_SUPABASE || {};
@@ -67,6 +99,13 @@ const elements = {
   detailContent: document.querySelector("#detail-content"),
   reportDialog: document.querySelector("#report-dialog"),
   reportForm: document.querySelector("#report-form"),
+  placeRequestDialog: document.querySelector("#place-request-dialog"),
+  placeRequestForm: document.querySelector("#place-request-form"),
+  listingIssueDialog: document.querySelector("#listing-issue-dialog"),
+  listingIssueForm: document.querySelector("#listing-issue-form"),
+  listingIssueBusiness: document.querySelector("#listing-issue-business"),
+  welcomeDialog: document.querySelector("#welcome-dialog"),
+  surveyForm: document.querySelector("#website-survey-form"),
   photo: document.querySelector("#report-photo"),
   photoName: document.querySelector("#photo-name"),
   reportLocationMap: document.querySelector("#report-location-map"),
@@ -198,11 +237,20 @@ async function loadRatings() {
   }
 
   let result;
+  let ratingExtrasAvailable = false;
   try {
     result = await supabaseClient
       .from("ratings")
-      .select("place_id, rating, note, created_at")
+      .select("place_id, rating, note, photo_paths, features, created_at")
       .order("created_at", { ascending: true });
+    if (result.error && ["42703", "PGRST204"].includes(result.error.code) && /(photo_paths|features)/i.test(result.error.message || "")) {
+      result = await supabaseClient
+        .from("ratings")
+        .select("place_id, rating, note, created_at")
+        .order("created_at", { ascending: true });
+    } else if (!result.error) {
+      ratingExtrasAvailable = true;
+    }
   } catch (error) {
     console.error("Could not load shared ratings from Supabase.", error);
     showToast("Community ratings could not be loaded. Please try again later.");
@@ -215,11 +263,14 @@ async function loadRatings() {
     return;
   }
 
+  state.ratingExtrasAvailable = ratingExtrasAvailable;
   state.ratings = (result.data || []).reduce((ratings, entry) => {
     if (!ratings[entry.place_id]) ratings[entry.place_id] = [];
     ratings[entry.place_id].push({
       rating: entry.rating,
       note: entry.note,
+      photo_paths: entry.photo_paths || [],
+      features: entry.features || [],
       date: entry.created_at,
     });
     return ratings;
@@ -280,6 +331,110 @@ function getRatings() {
   return state.ratings;
 }
 
+function getPhotoFiles(formData) {
+  return formData.getAll("photos").filter((file) => file instanceof File && file.size > 0);
+}
+
+function validatePhotoFiles(files) {
+  if (files.length > MAX_COMMUNITY_PHOTOS) {
+    showToast(`Choose up to ${MAX_COMMUNITY_PHOTOS} photos.`);
+    return false;
+  }
+  for (const file of files) {
+    if (!Object.prototype.hasOwnProperty.call(PHOTO_EXTENSIONS, file.type)) {
+      showToast("Photos must be JPG, PNG, or WebP images.");
+      return false;
+    }
+    if (file.size > MAX_COMMUNITY_PHOTO_BYTES) {
+      showToast("Each photo must be 5 MB or smaller.");
+      return false;
+    }
+  }
+  return true;
+}
+
+async function uploadCommunityPhotos(files, folder) {
+  if (!files.length) return [];
+  if (!supabaseClient) {
+    showToast("Photo uploads require the shared Supabase database.");
+    return null;
+  }
+  if (!state.ratingExtrasAvailable) {
+    showToast(state.ratingExtrasAvailable === false
+      ? "Run the updated Supabase schema before uploading photos or access features."
+      : "Could not verify the photo schema. Reload the page and try again.");
+    return null;
+  }
+
+  const paths = [];
+  for (const file of files) {
+    const path = `${folder}/${crypto.randomUUID()}.${PHOTO_EXTENSIONS[file.type]}`;
+    const { error } = await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, file, {
+      cacheControl: "3600",
+      contentType: file.type,
+      upsert: false,
+    });
+    if (error) throw error;
+    paths.push(path);
+  }
+  return paths;
+}
+
+function communityPhotoUrl(path) {
+  if (!supabaseClient || typeof path !== "string" || !/^ratings\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(path)) return "";
+  const { data } = supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+  return data && data.publicUrl ? data.publicUrl : "";
+}
+
+function renderBusinessGallery(place) {
+  const photos = (getRatings()[place.id] || [])
+    .flatMap((entry) => Array.isArray(entry.photo_paths) ? entry.photo_paths : [])
+    .map(communityPhotoUrl)
+    .filter(Boolean);
+  const mainPhoto = photos[0]
+    ? `<img src="${safeText(photos[0])}" alt="${safeText(`${place.name} community photo 1`)}">`
+    : "";
+  const thumbnails = Array.from({ length: 5 }, (_, slot) => {
+    const index = slot + 1;
+    const url = photos[index];
+    return url
+      ? `<button class="business-photo" type="button" data-photo-index="${index}" data-photo-url="${safeText(url)}" aria-label="Show community photo ${index + 1}"><img src="${safeText(url)}" alt="" loading="lazy"></button>`
+      : `<div class="business-photo business-photo-placeholder" aria-hidden="true"></div>`;
+  }).join("");
+  const lastTile = photos.length > 6
+    ? `<button class="business-photo photo-more" type="button" data-photo-next data-photo-urls="${safeText(JSON.stringify(photos))}" data-next-index="6" aria-label="Show more community photos">+${photos.length - 6}</button>`
+    : `<button class="business-photo business-photo-add" type="button" data-add-photo aria-label="Add photos with your rating">+</button>`;
+  return `
+    <div class="business-gallery">
+      <div class="business-photo business-photo-main${photos.length ? "" : " business-photo-placeholder"}">${mainPhoto}</div>
+      <div class="business-photo-thumbnails">${thumbnails}${lastTile}</div>
+    </div>`;
+}
+
+function renderFeatureSummary(placeId) {
+  const counts = new Map(ACCESSIBILITY_FEATURES.map((feature) => [feature, 0]));
+  (getRatings()[placeId] || []).forEach((entry) => {
+    (Array.isArray(entry.features) ? entry.features : []).forEach((feature) => {
+      if (counts.has(feature)) counts.set(feature, counts.get(feature) + 1);
+    });
+  });
+  const reported = [...counts.entries()].filter(([, count]) => count > 0);
+  return reported.length
+    ? `<div class="feature-chips">${reported.map(([feature, count]) => `<span class="feature-chip">${safeText(feature)}<small>${count}</small></span>`).join("")}</div>`
+    : `<p class="feature-empty">No accessibility features reported yet.</p>`;
+}
+
+function renderRatingRows(placeId) {
+  const entries = [...(getRatings()[placeId] || [])].reverse();
+  return entries.length
+    ? entries.map((entry) => `
+      <article class="business-review">
+        <div class="business-review-heading"><span aria-hidden="true">★</span><strong>${Number(entry.rating)}/5</strong><span>User</span></div>
+        <p>${entry.note ? safeText(entry.note) : "No written note was added."}</p>
+      </article>`).join("")
+    : `<p class="feature-empty">No ratings yet. Your perspective can help someone plan.</p>`;
+}
+
 function getReports() {
   return state.reports;
 }
@@ -317,8 +472,11 @@ function isInFilter(place, filter) {
   if (filter === "all") return true;
   if (filter === "known") return place.status !== "No access information";
   if (filter === "food") return hasCategory(category, CATEGORY_MATCHES.food);
-  if (filter === "outdoors") return hasCategory(category, CATEGORY_MATCHES.outdoors);
+  if (filter === "outdoors") return hasCategory(place.category.toLowerCase(), CATEGORY_MATCHES.outdoors);
   if (filter === "culture") return hasCategory(category, CATEGORY_MATCHES.culture);
+  if (["shopping", "grocery", "clothing", "entertainment"].includes(filter)) {
+    return hasCategory(place.category.toLowerCase(), CATEGORY_MATCHES[filter]);
+  }
   return true;
 }
 
@@ -345,8 +503,8 @@ function prioritizePlaces(places) {
     const bAccessible = b.status.startsWith("Accessible") ? 1 : 0;
     const aCategory = `${a.category} ${a.name}`.toLowerCase();
     const bCategory = `${b.category} ${b.name}`.toLowerCase();
-    const aRelevant = ["food", "outdoors", "culture", "shopping", "community"].some((key) => hasCategory(aCategory, CATEGORY_MATCHES[key]));
-    const bRelevant = ["food", "outdoors", "culture", "shopping", "community"].some((key) => hasCategory(bCategory, CATEGORY_MATCHES[key]));
+    const aRelevant = ["food", "outdoors", "culture", "shopping", "grocery", "clothing", "entertainment", "community"].some((key) => hasCategory(aCategory, CATEGORY_MATCHES[key]));
+    const bRelevant = ["food", "outdoors", "culture", "shopping", "grocery", "clothing", "entertainment", "community"].some((key) => hasCategory(bCategory, CATEGORY_MATCHES[key]));
     const aCoffee = hasCategory(aCategory, CATEGORY_MATCHES.coffee);
     const bCoffee = hasCategory(bCategory, CATEGORY_MATCHES.coffee);
     const aRank = aAccessible * 3 + (aRelevant ? 2 : 0) + (aCoffee ? 1 : 0);
@@ -373,7 +531,7 @@ function renderPlaceCard(place, index) {
       <div class="place-info">
         <div class="place-title-row"><h3 title="${safeText(place.name)}">${safeText(place.name)}</h3>${ratingLabel}</div>
         <p class="place-address">${safeText(address)}</p>
-        <div class="place-meta"><span class="access-badge ${accessClass(place.status)}">${safeText(place.status)}</span><span class="note-count">${rating.count ? (supabaseClient ? "Community ratings" : "Saved on this device") : "Add your perspective"}</span></div>
+        <div class="place-meta"><span class="note-count">${rating.count ? (supabaseClient ? "Community ratings" : "Saved on this device") : "Add your perspective"}</span></div>
       </div>
     </article>`;
 }
@@ -399,7 +557,15 @@ function renderPlaces() {
 }
 
 function filterTitle(filter) {
-  return ({ food: "Food & drink", outdoors: "Outdoors", culture: "Arts & culture" })[filter] || filter;
+  return ({
+    food: "Food & drink",
+    outdoors: "Outdoors",
+    culture: "Arts & culture",
+    shopping: "Shopping",
+    grocery: "Grocery",
+    clothing: "Clothing",
+    entertainment: "Entertainment",
+  })[filter] || filter;
 }
 
 function isActiveReport(report) {
@@ -543,46 +709,79 @@ function openPlace(placeId) {
   state.activePlaceId = placeId;
   state.selectedRating = 0;
   const summary = ratingsSummary(placeId);
-  const reviewNotes = (getRatings()[placeId] || []).filter((entry) => entry.note).map((entry) => `
-    <div class="community-note"><span aria-hidden="true">“</span><p>${safeText(entry.note)}</p><span class="note-rating">★ ${Number(entry.rating)}/5 · ${supabaseClient ? "Community rating" : "Saved on this device"}</span></div>`).join("");
-  const statusText = place.status.startsWith("No access")
-    ? "No accessibility details are included in this listing."
-    : `The directory lists: ${place.status.replace(" (listed)", "").toLowerCase()}. This detail has not been independently verified.`;
-  const description = place.description ? `<p>${safeText(place.description)}</p>` : "";
-  const ratingSummary = summary.count
-    ? `<div class="review-summary"><span aria-hidden="true">★</span><strong>${summary.average.toFixed(1)}</strong><span class="muted">from ${summary.count} ${summary.count === 1 ? "rating" : "ratings"} ${supabaseClient ? "from the community" : "on this device"}</span></div>`
-    : `<p class="detail-disclaimer">No community ratings yet. Your perspective can help someone plan.</p>`;
+  const roundedRating = Math.round(summary.average);
+  const overallRating = summary.count
+    ? `<div class="business-overall-rating"><span aria-label="${summary.average.toFixed(1)} out of 5">${"★".repeat(roundedRating)}${"☆".repeat(5 - roundedRating)}</span><strong>${summary.average.toFixed(1)}</strong><small>(${summary.count} ${summary.count === 1 ? "rating" : "ratings"})</small></div>`
+    : `<p class="feature-empty">No ratings yet.</p>`;
+  const description = place.description ? `<p class="business-description">${safeText(place.description)}</p>` : "";
   elements.detailContent.innerHTML = `
-    <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> OMAHA PLACES DIRECTORY</div>
-    <p class="detail-kicker">${safeText(place.category)}</p>
-    <h2 id="detail-title">${safeText(place.name)}</h2>
-    <p class="detail-address">${safeText(place.address || place.city || "Omaha area")} ${place.phone ? `· ${safeText(place.phone)}` : ""}</p>
-    <div class="detail-access"><span class="access-badge ${accessClass(place.status)}">${safeText(place.status)}</span><div><strong>Access details may change.</strong>${safeText(statusText)}${description}</div></div>
-    <p class="detail-disclaimer">Directory information is community/open-data sourced and may be incomplete or out of date. Call ahead to confirm what matters for your visit.</p>
-    ${ratingSummary}
-    ${reviewNotes}
-    <form class="review-form" id="review-form">
-      <h3>How was your experience?</h3>
-      <label id="rating-label">Your rating <span class="required">*</span></label>
-      <div class="star-picker" role="group" aria-labelledby="rating-label">
-        ${[1, 2, 3, 4, 5].map((rating) => `<button type="button" data-rating="${rating}" aria-label="${rating} ${rating === 1 ? "star" : "stars"}" aria-pressed="false">★</button>`).join("")}
+    <div class="business-detail">
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> OMAHA PLACES DIRECTORY</div>
+      ${renderBusinessGallery(place)}
+      <div class="business-info-grid">
+        <section class="business-overview" aria-labelledby="detail-title">
+          <p class="detail-kicker">${safeText(place.category)}</p>
+          <h2 id="detail-title">${safeText(place.name)}</h2>
+          <p class="detail-address">${safeText(place.address || place.city || "Omaha area")} ${place.phone ? `· ${safeText(place.phone)}` : ""}</p>
+          ${overallRating}
+          ${description}
+          <h3 class="business-section-title">Accessibility features</h3>
+          ${renderFeatureSummary(placeId)}
+          <p class="feature-disclaimer">Features are community-reported and haven’t been independently verified.</p>
+          <button class="text-button listing-issue-open" type="button">Report a listing issue <span aria-hidden="true">→</span></button>
+        </section>
+        <section class="business-ratings" aria-labelledby="business-ratings-title">
+          <h3 class="business-section-title" id="business-ratings-title">Ratings</h3>
+          <div class="business-review-list">${renderRatingRows(placeId)}</div>
+          <button class="primary-button rate-business-open" type="button" aria-controls="review-form" aria-expanded="false">Rate this business <span aria-hidden="true">→</span></button>
+          <form class="review-form" id="review-form" hidden>
+            <h3>Rate this business</h3>
+            <label id="rating-label">Your rating <span class="required">*</span></label>
+            <div class="star-picker" role="group" aria-labelledby="rating-label">
+              ${[1, 2, 3, 4, 5].map((rating) => `<button type="button" data-rating="${rating}" aria-label="${rating} ${rating === 1 ? "star" : "stars"}" aria-pressed="false">★</button>`).join("")}
+            </div>
+            <label id="review-features-label">Accessibility features you noticed <span class="optional">(optional)</span></label>
+            <div class="feature-picker" role="group" aria-labelledby="review-features-label">
+              ${ACCESSIBILITY_FEATURES.map((feature) => `<label class="feature-option"><input type="checkbox" name="features" value="${safeText(feature)}"><span>${safeText(feature)}</span></label>`).join("")}
+            </div>
+            <label for="review-note">Access note <span class="optional">(optional)</span></label>
+            <textarea id="review-note" name="note" rows="2" maxlength="240" placeholder="Share a helpful detail about your visit…"></textarea>
+            <div class="photo-upload">
+              <label for="review-photos">Add photos <span class="optional">(optional)</span></label>
+              <input id="review-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+              <span class="upload-help">Up to 3 public photos, 5 MB each. JPG, PNG, or WebP.</span>
+            </div>
+            <button class="primary-button review-submit" type="submit">Save my rating <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
       </div>
-      <label for="review-note">Access note <span class="optional">(optional)</span></label>
-      <textarea id="review-note" name="note" rows="2" maxlength="240" placeholder="Share a helpful detail about your visit…"></textarea>
-      <button class="primary-button review-submit" type="submit">Save my rating <span aria-hidden="true">→</span></button>
-    </form>`;
+    </div>`;
   elements.detailDialog.showModal();
 }
 
-async function addRating(placeId, rating, note) {
-  const entry = { rating, note, date: new Date().toISOString() };
+async function addRating(placeId, rating, note, files, features) {
+  if (supabaseClient && (files.length || features.length) && state.ratingExtrasAvailable !== true) {
+    showToast(state.ratingExtrasAvailable === false
+      ? "Run the updated Supabase schema before adding photos or accessibility features."
+      : "Could not verify the photo schema. Reload the page and try again.");
+    return;
+  }
+  if (!validatePhotoFiles(files)) return;
+  const photoPaths = await uploadCommunityPhotos(files, "ratings");
+  if (!photoPaths) return;
+  const entry = { rating, note, photo_paths: photoPaths, features, date: new Date().toISOString() };
 
   if (supabaseClient) {
-    const { error } = await supabaseClient.from("ratings").insert({
+    const ratingData = {
       place_id: placeId,
       rating,
       note,
-    });
+    };
+    if (state.ratingExtrasAvailable) {
+      ratingData.photo_paths = photoPaths;
+      ratingData.features = features;
+    }
+    const { error } = await supabaseClient.from("ratings").insert(ratingData);
     if (error) {
       console.error("Could not save rating to Supabase.", error);
       showToast("Your rating could not be saved. Please try again.");
@@ -675,6 +874,116 @@ async function addReport(formData) {
   showToast(supabaseClient ? "Report shared with the community." : "Report saved on this device.");
 }
 
+async function addPlaceRequest(formData) {
+  const name = String(formData.get("name") || "").trim();
+  const address = String(formData.get("address") || "").trim();
+  const details = String(formData.get("details") || "").trim();
+  const files = getPhotoFiles(formData);
+  if (!name || !address) {
+    showToast("Enter the place name and address before submitting.");
+    return;
+  }
+  if (!validatePhotoFiles(files)) return;
+  if (!supabaseClient) {
+    showToast("Location requests can’t be sent until the Supabase database is set up.");
+    return;
+  }
+
+  const photoPaths = await uploadCommunityPhotos(files, "requests");
+  if (!photoPaths) return;
+  const requestData = {
+    name,
+    address,
+    details,
+  };
+  if (photoPaths.length) requestData.photo_paths = photoPaths;
+  const { error } = await supabaseClient.from("place_requests").insert(requestData);
+  if (error) {
+    console.error("Could not save location request to Supabase.", error);
+    showToast("Your request could not be saved. Check that the place_requests table is set up.");
+    return;
+  }
+
+  elements.placeRequestForm.reset();
+  elements.placeRequestDialog.close();
+  showToast("Thanks! Your location request was sent for review.");
+}
+
+async function submitListingIssue(formData) {
+  const place = state.places.find((item) => item.id === state.activePlaceId);
+  const issueType = String(formData.get("issue_type") || "");
+  const details = String(formData.get("details") || "").trim();
+
+  if (!place || !LISTING_ISSUE_TYPES.includes(issueType) || details.length > 500) {
+    showToast("Choose an issue type and check the report details.");
+    return;
+  }
+  if (!supabaseClient) {
+    showToast("Listing issues can’t be sent until the Supabase database is set up.");
+    return;
+  }
+
+  const { error } = await supabaseClient.from("listing_issue_reports").insert({
+    business_id: place.id,
+    business_name: place.name,
+    issue_type: issueType,
+    details,
+  });
+  if (error) {
+    console.error("Could not save listing issue report to Supabase.", error);
+    showToast("Your report could not be saved. Check that the listing_issue_reports table is set up.");
+    return;
+  }
+
+  elements.listingIssueForm.reset();
+  elements.listingIssueDialog.close();
+  showToast("Thanks for helping us keep the directory accurate.");
+}
+
+async function submitWebsiteSurvey(formData) {
+  const easeRating = Number(formData.get("ease_rating"));
+  const readabilityRating = Number(formData.get("readability_rating"));
+  const task = String(formData.get("task") || "");
+  const foundInfo = String(formData.get("found_info") || "");
+  const assistiveTechnology = String(formData.get("assistive_technology") || "");
+  const assistiveTechnologyExperience = String(formData.get("assistive_technology_experience") || "");
+  const workedWell = String(formData.get("worked_well") || "").trim();
+  const improvements = String(formData.get("improvements") || "").trim();
+  const desiredFeatures = String(formData.get("desired_features") || "").trim();
+
+  if (!Number.isInteger(easeRating) || easeRating < 1 || easeRating > 5
+    || !Number.isInteger(readabilityRating) || readabilityRating < 1 || readabilityRating > 5
+    || !task || !foundInfo || !assistiveTechnologyExperience) {
+    showToast("Answer the required survey questions before submitting.");
+    return;
+  }
+  if (!supabaseClient) {
+    showToast("Survey responses can’t be saved until Supabase is connected.");
+    return;
+  }
+
+  const { error } = await supabaseClient.from("website_feedback").insert({
+    ease_rating: easeRating,
+    readability_rating: readabilityRating,
+    task,
+    found_info: foundInfo,
+    assistive_technology: assistiveTechnology,
+    assistive_technology_experience: assistiveTechnologyExperience,
+    worked_well: workedWell,
+    improvements,
+    desired_features: desiredFeatures,
+  });
+  if (error) {
+    console.error("Could not save website survey response to Supabase.", error);
+    showToast("Your feedback could not be saved. Check that the website_feedback table is set up.");
+    return;
+  }
+
+  elements.surveyForm.reset();
+  showToast("Thank you for helping us improve AccessAble Way.");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function showToast(message) {
   if (!elements.toast) return;
   elements.toast.textContent = message;
@@ -725,7 +1034,8 @@ menu.panel.addEventListener("keydown", (event) => {
 });
 
 function switchView(view) {
-  if (!["explore", "map"].includes(view)) return;
+  if (!["explore", "map", "survey"].includes(view)) return;
+  if (elements.welcomeDialog.open) elements.welcomeDialog.close();
   closeMenu();
   state.activeView = view;
   document.querySelectorAll(".view-panel").forEach((panel) => {
@@ -741,7 +1051,11 @@ function switchView(view) {
       else button.removeAttribute("aria-current");
     }
   });
-  document.querySelector("#topbar-context").textContent = ({ explore: "Find your next stop", map: "Community access map" })[view];
+  document.querySelector("#topbar-context").textContent = ({
+    explore: "Find your next stop",
+    map: "Community access map",
+    survey: "Website survey",
+  })[view];
   if (view === "map") {
     renderMap();
     setTimeout(() => mapState.community?.invalidateSize(), 0);
@@ -788,6 +1102,32 @@ document.addEventListener("click", (event) => {
     openPlace(placeCard.dataset.placeId);
     return;
   }
+  const addPhotoButton = event.target.closest("[data-add-photo]");
+  if (addPhotoButton) {
+    document.querySelector("#review-photos")?.click();
+    return;
+  }
+  const morePhotosButton = event.target.closest("[data-photo-next]");
+  if (morePhotosButton) {
+    const urls = JSON.parse(morePhotosButton.dataset.photoUrls);
+    const index = Number(morePhotosButton.dataset.nextIndex);
+    const mainPhoto = morePhotosButton.closest(".business-gallery").querySelector(".business-photo-main img");
+    if (urls[index] && mainPhoto) {
+      mainPhoto.src = urls[index];
+      mainPhoto.alt = `${document.querySelector("#detail-title").textContent} community photo ${index + 1}`;
+      morePhotosButton.dataset.nextIndex = String(index + 1 >= urls.length ? 6 : index + 1);
+    }
+    return;
+  }
+  const thumbnail = event.target.closest("[data-photo-index]");
+  if (thumbnail) {
+    const mainPhoto = thumbnail.closest(".business-gallery").querySelector(".business-photo-main img");
+    if (mainPhoto) {
+      mainPhoto.src = thumbnail.dataset.photoUrl;
+      mainPhoto.alt = `${document.querySelector("#detail-title").textContent} community photo ${Number(thumbnail.dataset.photoIndex) + 1}`;
+    }
+    return;
+  }
   const ratingButton = event.target.closest("[data-rating]");
   if (ratingButton) {
     state.selectedRating = Number(ratingButton.dataset.rating);
@@ -802,6 +1142,23 @@ document.addEventListener("click", (event) => {
   if (reportButton) {
     elements.reportDialog.showModal();
     initializeReportPicker();
+    return;
+  }
+  const placeRequestButton = event.target.closest(".request-place-open");
+  if (placeRequestButton) {
+    elements.placeRequestDialog.showModal();
+    return;
+  }
+  const listingIssueButton = event.target.closest(".listing-issue-open");
+  if (listingIssueButton) {
+    const place = state.places.find((item) => item.id === state.activePlaceId);
+    if (!place) {
+      showToast("Could not find this listing. Close and reopen the business page.");
+      return;
+    }
+    elements.listingIssueForm.reset();
+    elements.listingIssueBusiness.textContent = place.name;
+    elements.listingIssueDialog.showModal();
     return;
   }
   const closeButton = event.target.closest("[data-close-dialog]");
@@ -826,7 +1183,13 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape") {
     closeMenu({ restoreFocus: true });
-    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+    const topDialog = elements.listingIssueDialog.open
+      ? elements.listingIssueDialog
+      : [...document.querySelectorAll("dialog[open]")].pop();
+    if (topDialog) {
+      event.preventDefault();
+      topDialog.close();
+    }
   }
 });
 
@@ -856,6 +1219,47 @@ elements.reportForm.addEventListener("submit", (event) => {
       if (submitButton.isConnected) submitButton.disabled = false;
     });
 });
+elements.placeRequestForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const submitButton = elements.placeRequestForm.querySelector("[type='submit']");
+  submitButton.disabled = true;
+  addPlaceRequest(new FormData(elements.placeRequestForm))
+    .catch((error) => {
+      console.error("Could not submit location request.", error);
+      showToast("Your request could not be saved. Please try again.");
+    })
+    .finally(() => {
+      if (submitButton.isConnected) submitButton.disabled = false;
+    });
+});
+elements.listingIssueForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!elements.listingIssueForm.reportValidity()) return;
+  const submitButton = elements.listingIssueForm.querySelector("[type='submit']");
+  submitButton.disabled = true;
+  submitListingIssue(new FormData(elements.listingIssueForm))
+    .catch((error) => {
+      console.error("Could not submit listing issue report.", error);
+      showToast("Your report could not be saved. Please try again.");
+    })
+    .finally(() => {
+      if (submitButton.isConnected) submitButton.disabled = false;
+    });
+});
+elements.surveyForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!elements.surveyForm.reportValidity()) return;
+  const submitButton = elements.surveyForm.querySelector("[type='submit']");
+  submitButton.disabled = true;
+  submitWebsiteSurvey(new FormData(elements.surveyForm))
+    .catch((error) => {
+      console.error("Could not submit website survey.", error);
+      showToast("Your feedback could not be saved. Please try again.");
+    })
+    .finally(() => {
+      if (submitButton.isConnected) submitButton.disabled = false;
+    });
+});
 elements.useCurrentLocation.addEventListener("click", () => {
   if (!navigator.geolocation) {
     showToast("This browser does not support location sharing.");
@@ -876,6 +1280,20 @@ elements.useCurrentLocation.addEventListener("click", () => {
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
   );
 });
+elements.detailContent.addEventListener("change", (event) => {
+  const checkbox = event.target.closest(".feature-option input[type='checkbox']");
+  if (checkbox) checkbox.closest(".feature-option").classList.toggle("selected", checkbox.checked);
+});
+elements.detailContent.addEventListener("click", (event) => {
+  const button = event.target.closest(".rate-business-open");
+  if (!button) return;
+  const form = elements.detailContent.querySelector("#review-form");
+  if (!form) return;
+  form.hidden = !form.hidden;
+  button.setAttribute("aria-expanded", String(!form.hidden));
+  button.firstChild.textContent = form.hidden ? "Rate this business " : "Hide rating form ";
+  if (!form.hidden) form.querySelector(".star-picker button")?.focus();
+});
 elements.detailContent.addEventListener("submit", (event) => {
   if (event.target.id !== "review-form") return;
   event.preventDefault();
@@ -883,10 +1301,15 @@ elements.detailContent.addEventListener("submit", (event) => {
     showToast("Choose a star rating before saving.");
     return;
   }
-  const note = new FormData(event.target).get("note");
+  const formData = new FormData(event.target);
+  const note = formData.get("note");
+  const files = getPhotoFiles(formData);
+  const features = formData.getAll("features")
+    .filter((feature) => typeof feature === "string" && ACCESSIBILITY_FEATURES.includes(feature));
+  if (!validatePhotoFiles(files)) return;
   const submitButton = event.target.querySelector("[type='submit']");
   submitButton.disabled = true;
-  addRating(state.activePlaceId, state.selectedRating, String(note || "").trim())
+  addRating(state.activePlaceId, state.selectedRating, String(note || "").trim(), files, features)
     .catch((error) => {
       console.error("Could not submit rating.", error);
       showToast("Your rating could not be saved. Please try again.");
@@ -903,6 +1326,7 @@ document.querySelectorAll(".app-dialog").forEach((dialog) => {
 });
 
 renderMap();
+elements.welcomeDialog.showModal();
 Promise.all([loadPlaces(), loadRatings(), loadReports()]).then(() => {
   renderPlaces();
   renderMap();

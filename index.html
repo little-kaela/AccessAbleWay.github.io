@@ -44,6 +44,9 @@
             <span class="nav-icon map-icon" aria-hidden="true">⌖</span><span>Community map</span>
             <span class="nav-count" id="report-count">0</span>
           </button>
+          <button class="nav-link" data-view="survey">
+            <span class="nav-icon" aria-hidden="true">✧</span><span>Website survey</span>
+          </button>
         </nav>
 
         <div class="sidebar-bottom">
@@ -75,6 +78,7 @@
             <div class="eyebrow"><span class="eyebrow-line"></span> ACCESS IS A SHARED JOURNEY</div>
             <h1 id="explore-title">Go where you <span>feel welcome.</span></h1>
             <p class="intro-copy">Find places around Omaha, hear from people who’ve been there, and make the day your own.</p>
+            <button class="outline-button request-place-open" type="button"><span aria-hidden="true">＋</span> Request a location</button>
           </div>
 
           <div class="search-panel">
@@ -93,6 +97,10 @@
             <button class="filter-chip" data-filter="food" aria-pressed="false"><span aria-hidden="true">◒</span> Food &amp; drink</button>
             <button class="filter-chip" data-filter="outdoors" aria-pressed="false"><span aria-hidden="true">⌁</span> Outdoors</button>
             <button class="filter-chip" data-filter="culture" aria-pressed="false"><span aria-hidden="true">▧</span> Arts &amp; culture</button>
+            <button class="filter-chip" data-filter="shopping" aria-pressed="false"><span aria-hidden="true">◈</span> Shopping</button>
+            <button class="filter-chip" data-filter="grocery" aria-pressed="false"><span aria-hidden="true">▦</span> Grocery</button>
+            <button class="filter-chip" data-filter="clothing" aria-pressed="false"><span aria-hidden="true">◇</span> Clothing</button>
+            <button class="filter-chip" data-filter="entertainment" aria-pressed="false"><span aria-hidden="true">✦</span> Entertainment</button>
             <button class="filter-chip" data-filter="known" aria-pressed="false"><span aria-hidden="true">✓</span> Has access info</button>
           </div>
 
@@ -135,9 +143,136 @@
           </div>
         </section>
 
+        <section class="view-panel" id="survey-view" aria-labelledby="survey-title" hidden>
+          <div class="page-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> HELP US MAKE ACCESSABLE WAY BETTER</div>
+            <h1 id="survey-title">How was your <span>experience?</span></h1>
+            <p class="intro-copy">Your feedback helps us improve the website for everyone. This survey is anonymous; please don’t include personal or sensitive information.</p>
+          </div>
+          <div class="survey-card">
+            <form id="website-survey-form" class="survey-form">
+              <fieldset class="survey-question">
+                <legend>Overall, how easy was AccessAble Way to use? <span class="required">*</span></legend>
+                <div class="survey-rating-options">
+                  <label><input type="radio" name="ease_rating" value="1" required><span>1</span><small>Very difficult</small></label>
+                  <label><input type="radio" name="ease_rating" value="2"><span>2</span></label>
+                  <label><input type="radio" name="ease_rating" value="3"><span>3</span></label>
+                  <label><input type="radio" name="ease_rating" value="4"><span>4</span></label>
+                  <label><input type="radio" name="ease_rating" value="5"><span>5</span><small>Very easy</small></label>
+                </div>
+              </fieldset>
+              <div class="survey-question">
+                <fieldset class="survey-rating-question">
+                  <legend>Text size is: <span class="required">*</span></legend>
+                  <div class="survey-rating-options">
+                    <label><input type="radio" name="readability_rating" value="1" required><span>1</span><small>Too small</small></label>
+                    <label><input type="radio" name="readability_rating" value="2"><span>2</span></label>
+                    <label><input type="radio" name="readability_rating" value="3"><span>3</span></label>
+                    <label><input type="radio" name="readability_rating" value="4"><span>4</span></label>
+                    <label><input type="radio" name="readability_rating" value="5"><span>5</span><small>Too big</small></label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="survey-question">
+                <label for="survey-task">What were you trying to do? <span class="required">*</span></label>
+                <select id="survey-task" name="task" required>
+                  <option value="">Choose one</option>
+                  <option>Explore places</option>
+                  <option>Rate a business</option>
+                  <option>Request a location</option>
+                  <option>Use the community map</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-found-info">Did you find what you needed? <span class="required">*</span></label>
+                <select id="survey-found-info" name="found_info" required>
+                  <option value="">Choose one</option>
+                  <option>Yes</option>
+                  <option>Partly</option>
+                  <option>No</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-assistive-tech">Did you use an assistive technology? <span class="optional">(optional)</span></label>
+                <select id="survey-assistive-tech" name="assistive_technology">
+                  <option value="">Prefer not to say</option>
+                  <option>Screen reader</option>
+                  <option>Keyboard navigation</option>
+                  <option>Voice control</option>
+                  <option>Other assistive technology</option>
+                  <option>I did not use assistive technology</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-assistive-experience">If you used assistive technology, how well did the website work with it? <span class="required">*</span></label>
+                <select id="survey-assistive-experience" name="assistive_technology_experience" required>
+                  <option value="">Choose one</option>
+                  <option>It worked well</option>
+                  <option>It worked somewhat</option>
+                  <option>It did not work well</option>
+                  <option>I did not use assistive technology</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-worked-well">What worked well? <span class="optional">(optional)</span></label>
+                <textarea id="survey-worked-well" name="worked_well" rows="3" maxlength="500" placeholder="Tell us what was helpful…"></textarea>
+              </div>
+              <div class="survey-question">
+                <label for="survey-improvements">What should we improve? <span class="optional">(optional)</span></label>
+                <textarea id="survey-improvements" name="improvements" rows="3" maxlength="500" placeholder="Share a suggestion…"></textarea>
+              </div>
+              <div class="survey-question">
+                <label for="survey-desired-features">Are there features you’d like us to add? <span class="optional">(optional)</span></label>
+                <textarea id="survey-desired-features" name="desired_features" rows="3" maxlength="500" placeholder="Tell us what would be useful…"></textarea>
+              </div>
+              <button class="primary-button survey-submit" type="submit">Send feedback <span aria-hidden="true">→</span></button>
+            </form>
+          </div>
+        </section>
+
         <footer class="app-footer"><span>AccessAble Way <span aria-hidden="true">·</span> A community prototype</span><span>Access info is community-contributed, not verified.</span></footer>
       </main>
     </div>
+
+    <dialog id="welcome-dialog" class="app-dialog welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-message">
+      <button class="dialog-close" data-close-dialog aria-label="Close welcome message">×</button>
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> A quick note from AccessAble Way</div>
+      <h2 id="welcome-title">Thanks for being apart of our project!</h2>
+      <div id="welcome-message" class="welcome-message">
+        <p>We’re so glad you’re here. We hope this website can be a helpful tool to give you the independance you deserve!</p>
+        <p>Want to help us make it even better? Visit our survey page and share your thoughts. Your feedback helps us build a more useful, welcoming tool for the community.</p>
+        <p>No time to share feedback? No pressure, we’re just happy you stopped by!</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="primary-button" type="button" data-view="survey">Visit the survey <span aria-hidden="true">→</span></button>
+        <button class="outline-button" type="button" data-close-dialog>Maybe later</button>
+      </div>
+    </dialog>
+
+    <dialog id="listing-issue-dialog" class="app-dialog place-request-dialog listing-issue-dialog" aria-labelledby="listing-issue-title">
+      <button class="dialog-close" data-close-dialog aria-label="Close listing issue report">×</button>
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> HELP KEEP THE DIRECTORY ACCURATE</div>
+      <h2 id="listing-issue-title">Report a listing issue</h2>
+      <p class="dialog-intro">Report a problem with <strong id="listing-issue-business"></strong>. Your report is anonymous and reviewed by the AccessAble Way team.</p>
+      <form id="listing-issue-form">
+        <label for="listing-issue-type">What’s wrong with this listing? <span class="required">*</span></label>
+        <select id="listing-issue-type" name="issue_type" required>
+          <option value="">Choose an issue</option>
+          <option>Incorrect business name</option>
+          <option>Incorrect address or location</option>
+          <option>Business closed or moved</option>
+          <option>Incorrect phone, website, or contact information</option>
+          <option>Incorrect category or other details</option>
+          <option>Accessibility information is incorrect</option>
+          <option>Duplicate listing</option>
+          <option>Other</option>
+        </select>
+        <label for="listing-issue-details">Additional details <span class="optional">(optional)</span></label>
+        <textarea id="listing-issue-details" name="details" rows="4" maxlength="500" placeholder="Share details that would help us review the issue…"></textarea>
+        <button class="primary-button form-submit" type="submit">Send report <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
 
     <dialog id="detail-dialog" class="app-dialog" aria-labelledby="detail-title">
       <button class="dialog-close" data-close-dialog aria-label="Close place details">×</button>
@@ -169,6 +304,28 @@
         <div id="photo-name" class="photo-name" aria-live="polite"></div>
         <div class="form-consent"><span aria-hidden="true">ⓘ</span> Reports are community contributions, not verified, and disappear from the map after 72 hours.</div>
         <button class="primary-button form-submit" type="submit">Share report <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog id="place-request-dialog" class="app-dialog place-request-dialog" aria-labelledby="place-request-title">
+      <button class="dialog-close" data-close-dialog aria-label="Close location request form">×</button>
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> HELP GROW THE DIRECTORY</div>
+      <h2 id="place-request-title">Request a location</h2>
+      <p class="dialog-intro">Tell us about a place you’d like to see in AccessAble Way. Requests are reviewed before being added.</p>
+      <form id="place-request-form">
+        <label for="request-place-name">Place name <span class="required">*</span></label>
+        <input id="request-place-name" name="name" type="text" required maxlength="120" autocomplete="organization" placeholder="Business or venue name">
+        <label for="request-place-address">Address <span class="required">*</span></label>
+        <input id="request-place-address" name="address" type="text" required maxlength="200" autocomplete="street-address" placeholder="Street address, Omaha">
+        <label for="request-place-details">Anything else we should know? <span class="optional">(optional)</span></label>
+        <textarea id="request-place-details" name="details" rows="3" maxlength="500" placeholder="Helpful context about this place…"></textarea>
+        <div class="photo-upload">
+          <label for="request-place-photos">Add photos <span class="optional">(optional)</span></label>
+          <input id="request-place-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <span class="upload-help">Up to 3 public photos, 5 MB each. JPG, PNG, or WebP.</span>
+        </div>
+        <div class="form-consent"><span aria-hidden="true">ⓘ</span> Please don’t include personal or sensitive information.</div>
+        <button class="primary-button form-submit" type="submit">Send request <span aria-hidden="true">→</span></button>
       </form>
     </dialog>
 

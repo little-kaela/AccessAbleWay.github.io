@@ -14,21 +14,21 @@ Then open `http://localhost:8000`. Python 3 is required. If the CSV cannot be lo
 
 ## Prototype behavior
 
-- Search and filter the local Omaha-area directory, view wheelchair-access details when present, and add ratings and notes.
+- Search and filter the local Omaha-area directory, view wheelchair-access details when present, request missing locations, and add ratings and notes.
 - View directory locations and community roadblock reports on an interactive Leaflet map using OpenStreetMap tiles.
 - Place roadblock pins on the map or use browser location; reports are shared through Supabase and disappear from the map after 72 hours.
 - Select outing interests and get suggestions based on directory categories.
 
 ## Share ratings and reports between devices
 
-Ratings and roadblock reports are shared through Supabase when configured. The places directory remains in `omaha_businesses_glide.csv`; ratings are linked to each place by its `business_id`, and reports store latitude/longitude from the map pin. Without Supabase configuration, both continue to be saved only in the current browser.
+Ratings, roadblock reports, location requests, listing issue reports, and anonymous website-survey responses are stored in Supabase when configured. Ratings can include up to three public photos and community-reported accessibility features; place requests can include up to three public photos (JPG, PNG, or WebP, up to 5 MB per photo). The places directory remains in `omaha_businesses_glide.csv`; ratings are linked to each place by its `business_id`, reports store latitude/longitude from the map pin, and location requests and listing issue reports are saved for review. Without Supabase configuration, ratings and reports continue to be saved only in the current browser; location requests, listing issue reports, survey submissions, and photo uploads require Supabase.
 
 1. Create a Supabase project at [supabase.com](https://supabase.com/).
-2. In the Supabase SQL Editor, run the contents of `supabase-schema.sql` to create the ratings and reports tables and their row-level security policies. If you already ran an earlier version of this file, run the updated file again to add the reports table.
+2. In the Supabase SQL Editor, run the contents of `supabase-schema.sql` to create/update the ratings, reports, location-request, listing-issue, and website-feedback tables, the public photo bucket, and their row-level security policies. If you already ran an earlier version of this file, run the updated file again to add photo, accessibility-feature, and survey support, including the additional survey questions and listing issue reports.
 3. In `supabase-config.js`, set `url` to the project's Project URL and `anonKey` to its public anon/publishable key. Do not put a `service_role` or secret key in this file.
 4. For local testing, run `python -m http.server 8000` and open `http://localhost:8000`. To let other people use the site, publish these files to a public web host; ratings and reports submitted after setup will then be visible to all visitors using the same Supabase project. The local Python server is not public website hosting.
 
-The public policies allow anyone to read active reports and submit ratings or reports, but do not allow edits or deletes. Reports become hidden after 72 hours; expired rows remain in the database until manually cleaned up. This prototype has no sign-in or spam protection, so people can submit multiple ratings or reports. Add authentication, rate limiting, and moderation before relying on contributions for production decisions. Ratings or reports previously saved in browsers are not automatically copied into Supabase. Interests and favorites remain browser-local.
+The public policies allow anyone to read active reports and submit ratings, reports, location requests, listing issue reports, survey responses, and photos. The `community-photos` bucket is public, so anyone with a photo URL can view uploaded images. Location requests, listing issue reports, and website-survey responses are not publicly readable; review them in the Supabase dashboard. Reports become hidden after 72 hours; expired rows remain in the database until manually cleaned up. This prototype has no sign-in or spam protection, so people can submit multiple ratings, reports, survey responses, or requests and upload photos. Add authentication, rate limiting, and moderation before relying on contributions for production decisions. Ratings or reports previously saved in browsers are not automatically copied into Supabase. Interests and favorites remain browser-local.
 
 The Supabase free plan may pause projects after a week of inactivity. Directory access details can be incomplete or out of date; confirm directly with a venue before visiting.
 
