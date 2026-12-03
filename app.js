@@ -1,6 +1,8 @@
 const DIRECTORY_URL = "./omaha_businesses_glide.csv";
 const REPORT_LIFETIME_HOURS = 72;
 const PHOTO_BUCKET = "community-photos";
+const DEFAULT_THUMBNAIL = "./accessableway_thumbnail_long.png";
+const NEARBY_REPORT_RADIUS_MILES = 1;
 const MAX_COMMUNITY_PHOTOS = 3;
 const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_EXTENSIONS = {
@@ -386,20 +388,24 @@ function communityPhotoUrl(path) {
   return data && data.publicUrl ? data.publicUrl : "";
 }
 
-function renderBusinessGallery(place) {
-  const photos = (getRatings()[place.id] || [])
+function communityPhotoUrls(place) {
+  return (getRatings()[place.id] || [])
     .flatMap((entry) => Array.isArray(entry.photo_paths) ? entry.photo_paths : [])
     .map(communityPhotoUrl)
     .filter(Boolean);
+}
+
+function renderBusinessGallery(place) {
+  const photos = communityPhotoUrls(place);
   const mainPhoto = photos[0]
     ? `<img src="${safeText(photos[0])}" alt="${safeText(`${place.name} community photo 1`)}">`
-    : "";
+    : `<img src="${DEFAULT_THUMBNAIL}" alt="AccessAble Way thumbnail; no community photo has been added for ${safeText(place.name)}">`;
   const thumbnails = Array.from({ length: 5 }, (_, slot) => {
     const index = slot + 1;
     const url = photos[index];
     return url
       ? `<button class="business-photo" type="button" data-photo-index="${index}" data-photo-url="${safeText(url)}" aria-label="Show community photo ${index + 1}"><img src="${safeText(url)}" alt="" loading="lazy"></button>`
-      : `<div class="business-photo business-photo-placeholder" aria-hidden="true"></div>`;
+      : `<div class="business-photo business-photo-placeholder" aria-hidden="true"><img src="${DEFAULT_THUMBNAIL}" alt=""></div>`;
   }).join("");
   const lastTile = photos.length > 6
     ? `<button class="business-photo photo-more" type="button" data-photo-next data-photo-urls="${safeText(JSON.stringify(photos))}" data-next-index="6" aria-label="Show more community photos">+${photos.length - 6}</button>`
@@ -517,6 +523,7 @@ function renderPlaceCard(place, index) {
   const rating = ratingsSummary(place.id);
   const favorites = getFavorites();
   const favorite = favorites.includes(place.id);
+  const thumbnail = communityPhotoUrls(place)[0];
   const ratingLabel = rating.count
     ? `<span class="rating-mini"><span class="star" aria-hidden="true">★</span>${rating.average.toFixed(1)} <span class="note-count">(${rating.count})</span></span>`
     : `<span class="rating-mini muted-rating">No ratings yet</span>`;
@@ -526,6 +533,8 @@ function renderPlaceCard(place, index) {
       <div class="place-art tone-${index % 6}">
         <span class="place-category">${safeText(place.category)}</span>
         <span class="place-art-icon" aria-hidden="true">${safeText(categoryIcon(place))}</span>
+        <img class="place-thumbnail${thumbnail ? "" : " place-thumbnail-default"}" src="${safeText(thumbnail || DEFAULT_THUMBNAIL)}" alt="${thumbnail ? `Community-submitted photo of ${safeText(place.name)}` : "AccessAble Way thumbnail; no community photo available"}" loading="lazy">
+        <span class="photo-source">${thumbnail ? "Community photo" : "AccessAble Way"}</span>
         <button class="favorite-button ${favorite ? "saved" : ""}" data-favorite-id="${safeText(place.id)}" aria-label="${favorite ? "Remove from" : "Save to"} favorites" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button>
       </div>
       <div class="place-info">
@@ -575,6 +584,92 @@ function isActiveReport(report) {
   return Number.isFinite(expiresAt) && expiresAt > Date.now()
     && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90
     && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+}
+
+function distanceBetweenPoints(first, second) {
+  const firstLatitude = Number(first.latitude ?? first.lat);
+  const firstLongitude = Number(first.longitude ?? first.lon);
+  const secondLatitude = Number(second.latitude ?? second.lat);
+  const secondLongitude = Number(second.longitude ?? second.lon);
+  if (![firstLatitude, firstLongitude, secondLatitude, secondLongitude].every(Number.isFinite)) return null;
+
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const latitudeDifference = radians(secondLatitude - firstLatitude);
+  const longitudeDifference = radians(secondLongitude - firstLongitude);
+  const haversine = Math.sin(latitudeDifference / 2) ** 2
+    + Math.cos(radians(firstLatitude)) * Math.cos(radians(secondLatitude))
+    * Math.sin(longitudeDifference / 2) ** 2;
+  return 3958.8 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
+
+function normalizeLocationLabel(value) {
+  const suffixes = {
+    ave: "avenue", av: "avenue",
+    blvd: "boulevard",
+    cir: "circle",
+    ct: "court",
+    dr: "drive",
+    hwy: "highway",
+    ln: "lane",
+    pkwy: "parkway",
+    pl: "place",
+    rd: "road",
+    st: "street", str: "street",
+    ter: "terrace",
+    trl: "trail",
+    wy: "way",
+  };
+  const directions = { n: "north", s: "south", e: "east", w: "west" };
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[.,#]/g, " ")
+    .replace(/\b[a-z]+\b/g, (word) => suffixes[word] || directions[word] || word)
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+function reportAddressMatchesPlace(report, place) {
+  const reportAddress = normalizeLocationLabel(report.location);
+  const placeAddress = normalizeLocationLabel(String(place.address || "").split(",")[0]);
+  if (!reportAddress || !placeAddress || !/^\d/.test(reportAddress) || !/^\d/.test(placeAddress)) return false;
+  return reportAddress === placeAddress
+    || reportAddress.startsWith(`${placeAddress} `)
+    || placeAddress.startsWith(`${reportAddress} `);
+}
+
+function nearbyReportsForPlace(place) {
+  return getReports()
+    .filter(isActiveReport)
+    .map((report) => ({
+      report,
+      distance: distanceBetweenPoints(place, report),
+      addressMatch: reportAddressMatchesPlace(report, place),
+    }))
+    .filter(({ distance, addressMatch }) => addressMatch || (distance !== null && distance <= NEARBY_REPORT_RADIUS_MILES))
+    .sort((first, second) => (first.distance ?? Infinity) - (second.distance ?? Infinity));
+}
+
+function renderNearbyRoadblocks(place) {
+  const nearbyReports = nearbyReportsForPlace(place);
+  return `
+    <section class="nearby-roadblocks" aria-labelledby="nearby-roadblocks-title">
+      <h3 class="business-section-title" id="nearby-roadblocks-title">Nearby roadblocks</h3>
+      <p class="nearby-roadblocks-disclaimer">Community-reported conditions may change; confirm before traveling.</p>
+      ${nearbyReports.length
+        ? `<div class="nearby-roadblock-list">${nearbyReports.map(({ report, distance }) => `
+          <article class="nearby-roadblock">
+            <strong>${safeText(report.type)}</strong>
+            <span>${safeText(report.location || "Pinned location")} · ${distance === null
+              ? "Address label matches"
+              : distance > NEARBY_REPORT_RADIUS_MILES && reportAddressMatchesPlace(report, place)
+                ? `Address matches; map pin is ${distance.toFixed(1)} mi away`
+                : `${distance < 0.1 ? "<0.1" : distance.toFixed(1)} mi away`}</span>
+            ${report.note ? `<p>${safeText(report.note)}</p>` : ""}
+            <small>Reported ${safeText(new Date(report.createdAt).toLocaleString())}</small>
+          </article>`).join("")}</div>`
+        : `<p class="nearby-roadblocks-empty">No active reports within ${NEARBY_REPORT_RADIUS_MILES} mile.</p>`}
+    </section>`;
 }
 
 function initializeCommunityMap() {
@@ -725,6 +820,7 @@ function openPlace(placeId) {
           <p class="detail-address">${safeText(place.address || place.city || "Omaha area")} ${place.phone ? `· ${safeText(place.phone)}` : ""}</p>
           ${overallRating}
           ${description}
+          ${renderNearbyRoadblocks(place)}
           <h3 class="business-section-title">Accessibility features</h3>
           ${renderFeatureSummary(placeId)}
           <p class="feature-disclaimer">Features are community-reported and haven’t been independently verified.</p>
