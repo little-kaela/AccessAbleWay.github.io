@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8f5">
+    <meta name="description" content="Find places, share access notes, and plan an outing around Omaha.">
+    <title>AccessAble Way — go your own way</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="mobile-header">
+        <a class="brand" href="#" aria-label="AccessAble Way home" data-view="explore">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="accessablewaylogo.svg" alt="">
+          </span>
+          <span><strong>AccessAble Way</strong><small>OMAHA, NE</small></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="menu-icon" aria-hidden="true"></span><span>Menu</span>
+        </button>
+      </header>
+      <div class="menu-backdrop" data-close-menu aria-hidden="true"></div>
+
+      <aside class="sidebar" id="site-menu" aria-label="Main navigation">
+        <button class="menu-close" type="button" data-close-menu aria-label="Close menu">×</button>
+        <a class="brand" href="#" aria-label="AccessAble Way home" data-view="explore">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="accessablewaylogo.svg" alt="">
+          </span>
+          <span><strong>AccessAble Way</strong><small>OMAHA, NE</small></span>
+        </a>
+
+        <div class="side-label">YOUR OMAHA</div>
+        <nav class="nav-links">
+          <button class="nav-link active" data-view="explore" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">⌕</span><span>Explore places</span>
+          </button>
+          <button class="nav-link" data-view="map">
+            <span class="nav-icon map-icon" aria-hidden="true">⌖</span><span>Community map</span>
+            <span class="nav-count" id="report-count">0</span>
+          </button>
+          <button class="nav-link" data-view="survey">
+            <span class="nav-icon" aria-hidden="true">✧</span><span>Website survey</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-spark" aria-hidden="true">✦</span>
+            <strong>Made for more ways to move.</strong>
+            <p>Real experiences. Better-informed outings.</p>
+            <button class="text-button" data-view="map">Share an access note <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="profile-row">
+            <span class="avatar" aria-hidden="true">O</span>
+            <span><strong>Omaha explorer</strong><small>Community member</small></span>
+            <span class="more-dots" aria-hidden="true">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Omaha, Nebraska</span><span class="crumb-dot">·</span><span id="topbar-context">Find your next stop</span></div>
+          <div class="topbar-right">
+            <span class="local-status"><span aria-hidden="true"></span> Community-powered</span>
+            <div class="font-size-control">
+              <button class="outline-button font-size-toggle" id="font-size-toggle" type="button" aria-expanded="false" aria-controls="font-size-panel">
+                <span aria-hidden="true">Aa</span> Text size
+              </button>
+              <div class="font-size-panel" id="font-size-panel" hidden>
+                <label for="font-size-range">Choose a larger text size</label>
+                <output id="font-size-value" for="font-size-range">Default (16px)</output>
+                <input id="font-size-range" type="range" min="20" max="32" step="2" value="20" aria-valuetext="Default, 16 pixels">
+                <div class="font-size-range-labels"><span>Large · 20px</span><span>XXL · 32px</span></div>
+                <button class="font-size-reset" id="font-size-reset" type="button">Reset to default</button>
+              </div>
+            </div>
+            <button class="avatar top-avatar" aria-label="Omaha explorer account">O</button>
+          </div>
+        </header>
+
+        <section class="view-panel active" id="explore-view" aria-labelledby="explore-title">
+          <div class="explore-intro-row">
+            <div class="page-intro">
+              <div class="eyebrow"><span class="eyebrow-line"></span> ACCESS IS A SHARED JOURNEY</div>
+              <h1 id="explore-title">Go where you <span>feel welcome.</span></h1>
+              <p class="intro-copy">Find places around Omaha, hear from people who’ve been there, and make the day your own.</p>
+              <button class="outline-button request-place-open" type="button"><span aria-hidden="true">＋</span> Request a location</button>
+            </div>
+            <aside class="community-notes" aria-labelledby="community-notes-title">
+              <div class="community-notes-heading">
+                <div>
+                  <div class="eyebrow small-eyebrow">A message from the developers</div>
+                  <h2 id="community-notes-title">Thanks for being apart of our project!</h2>
+                </div>
+                <span class="community-notes-icon" aria-hidden="true">“</span>
+              </div>
+              <article class="community-note-item community-note-featured">
+                <p>We’re so glad you’re here. We hope this website can be a helpful tool to give you the independance you deserve!</p>
+                <p>Want to help us make it even better? Visit our survey page and share your thoughts. Your feedback helps us build a more useful, welcoming tool for the community.</p>
+                <p>No time to share feedback? No pressure, we’re just happy you stopped by!</p>
+              </article>
+            </aside>
+          </div>
+
+          <div class="search-panel">
+            <div class="search-box">
+              <span class="search-symbol" aria-hidden="true">⌕</span>
+              <label class="sr-only" for="place-search">Search places, addresses, categories, or neighborhoods</label>
+              <input id="place-search" type="search" placeholder="Try a place name, address, or neighborhood" autocomplete="off">
+              <span class="search-location"><span aria-hidden="true">⌖</span> Omaha, NE</span>
+            </div>
+            <button class="primary-button search-action" id="search-button"><span aria-hidden="true">⌕</span><span>Find a place</span></button>
+          </div>
+
+          <div class="distance-control">
+            <button class="outline-button" id="distance-button" type="button" aria-pressed="false">
+              <span aria-hidden="true">⌖</span><span id="distance-button-label">Show distance from me</span>
+            </button>
+            <span id="distance-status" role="status" aria-live="polite">Your location is used only to calculate distances on this page and isn’t saved.</span>
+          </div>
+
+          <div class="quick-filters" aria-label="Filter places">
+            <span class="filter-label">I’m looking for</span>
+            <button class="filter-chip selected" data-filter="all" aria-pressed="true">Everything</button>
+            <button class="filter-chip" data-filter="food" aria-pressed="false"><span aria-hidden="true">◒</span> Food &amp; drink</button>
+            <button class="filter-chip" data-filter="outdoors" aria-pressed="false"><span aria-hidden="true">⌁</span> Outdoors</button>
+            <button class="filter-chip" data-filter="culture" aria-pressed="false"><span aria-hidden="true">▧</span> Arts &amp; culture</button>
+            <button class="filter-chip" data-filter="shopping" aria-pressed="false"><span aria-hidden="true">◈</span> Shopping</button>
+            <button class="filter-chip" data-filter="grocery" aria-pressed="false"><span aria-hidden="true">▦</span> Grocery</button>
+            <button class="filter-chip" data-filter="clothing" aria-pressed="false"><span aria-hidden="true">◇</span> Clothing</button>
+            <button class="filter-chip" data-filter="entertainment" aria-pressed="false"><span aria-hidden="true">✦</span> Entertainment</button>
+            <button class="filter-chip" data-filter="known" aria-pressed="false"><span aria-hidden="true">✓</span> Has access info</button>
+          </div>
+
+          <div class="section-heading results-heading">
+            <div>
+              <h2 id="results-title">Places to get you started</h2>
+              <p id="results-subtitle">Local listings with room for your perspective.</p>
+            </div>
+            <button class="subtle-button" data-view="map"><span aria-hidden="true">⌖</span> See community map <span aria-hidden="true">→</span></button>
+          </div>
+
+          <div class="places-grid" id="places-grid" aria-live="polite">
+            <div class="loading-card"><span class="loading-spinner" aria-hidden="true"></span>Finding places around Omaha…</div>
+          </div>
+          <div class="data-note"><span aria-hidden="true">ⓘ</span><span>Accessibility details and community reports can be incomplete or out of date. Confirm directly with a venue before visiting.</span></div>
+        </section>
+
+        <section class="view-panel" id="map-view" aria-labelledby="map-title" hidden>
+          <div class="page-intro map-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> LOOK OUT FOR EACH OTHER</div>
+            <h1 id="map-title">The way, <span>together.</span></h1>
+            <p class="intro-copy">See access notes and temporary roadblocks shared by the community.</p>
+          </div>
+          <div class="map-toolbar">
+            <div class="map-legend" aria-label="Map legend">
+              <span><i class="legend-dot access-dot"></i> Place</span>
+              <span><i class="legend-dot barrier-dot"></i> Roadblock</span>
+            </div>
+            <button class="primary-button report-open"><span aria-hidden="true">＋</span> Report a roadblock</button>
+          </div>
+          <div class="map-layout">
+            <div class="map-canvas" id="map-canvas" role="application" aria-label="Interactive map of Omaha places and community reports"></div>
+            <aside class="reports-panel">
+              <div class="reports-title-row"><div><div class="eyebrow small-eyebrow">COMMUNITY PULSE</div><h2>Active reports</h2></div><span class="live-pill"><i></i> Recent</span></div>
+              <p class="reports-disclaimer">Shared by people in the area. Please verify conditions before you travel.</p>
+              <div class="report-list" id="report-list"></div>
+              <button class="outline-button report-open"><span aria-hidden="true">＋</span> Add a report</button>
+              <div class="sample-note"><span aria-hidden="true">ⓘ</span><span>Reports expire after 72 hours. Reports made from a business page include a map pin; address-only reports appear here without one. Community reports are not verified.</span></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-panel" id="survey-view" aria-labelledby="survey-title" hidden>
+          <div class="page-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> HELP US MAKE ACCESSABLE WAY BETTER</div>
+            <h1 id="survey-title">How was your <span>experience?</span></h1>
+            <p class="intro-copy">Your feedback helps us improve the website for everyone. This survey is anonymous; please don’t include personal or sensitive information.</p>
+          </div>
+          <div class="survey-card">
+            <form id="website-survey-form" class="survey-form">
+              <fieldset class="survey-question">
+                <legend>Overall, how easy was AccessAble Way to use? <span class="required">*</span></legend>
+                <div class="survey-rating-options">
+                  <label><input type="radio" name="ease_rating" value="1" required><span>1</span><small>Very difficult</small></label>
+                  <label><input type="radio" name="ease_rating" value="2"><span>2</span></label>
+                  <label><input type="radio" name="ease_rating" value="3"><span>3</span></label>
+                  <label><input type="radio" name="ease_rating" value="4"><span>4</span></label>
+                  <label><input type="radio" name="ease_rating" value="5"><span>5</span><small>Very easy</small></label>
+                </div>
+              </fieldset>
+              <div class="survey-question">
+                <fieldset class="survey-rating-question">
+                  <legend>Text size is: <span class="required">*</span></legend>
+                  <div class="survey-rating-options">
+                    <label><input type="radio" name="readability_rating" value="1" required><span>1</span><small>Too small</small></label>
+                    <label><input type="radio" name="readability_rating" value="2"><span>2</span></label>
+                    <label><input type="radio" name="readability_rating" value="3"><span>3</span></label>
+                    <label><input type="radio" name="readability_rating" value="4"><span>4</span></label>
+                    <label><input type="radio" name="readability_rating" value="5"><span>5</span><small>Too big</small></label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="survey-question">
+                <label for="survey-task">What were you trying to do? <span class="required">*</span></label>
+                <select id="survey-task" name="task" required>
+                  <option value="">Choose one</option>
+                  <option>Explore places</option>
+                  <option>Rate a business</option>
+                  <option>Request a location</option>
+                  <option>Use the community map</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-found-info">Did you find what you needed? <span class="required">*</span></label>
+                <select id="survey-found-info" name="found_info" required>
+                  <option value="">Choose one</option>
+                  <option>Yes</option>
+                  <option>Partly</option>
+                  <option>No</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-assistive-tech">Did you use an assistive technology? <span class="optional">(optional)</span></label>
+                <select id="survey-assistive-tech" name="assistive_technology">
+                  <option value="">Prefer not to say</option>
+                  <option>Screen reader</option>
+                  <option>Keyboard navigation</option>
+                  <option>Voice control</option>
+                  <option>Other assistive technology</option>
+                  <option>I did not use assistive technology</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-assistive-experience">If you used assistive technology, how well did the website work with it? <span class="required">*</span></label>
+                <select id="survey-assistive-experience" name="assistive_technology_experience" required>
+                  <option value="">Choose one</option>
+                  <option>It worked well</option>
+                  <option>It worked somewhat</option>
+                  <option>It did not work well</option>
+                  <option>I did not use assistive technology</option>
+                </select>
+              </div>
+              <div class="survey-question">
+                <label for="survey-worked-well">What worked well? <span class="optional">(optional)</span></label>
+                <textarea id="survey-worked-well" name="worked_well" rows="3" maxlength="500" placeholder="Tell us what was helpful…"></textarea>
+              </div>
+              <div class="survey-question">
+                <label for="survey-improvements">What should we improve? <span class="optional">(optional)</span></label>
+                <textarea id="survey-improvements" name="improvements" rows="3" maxlength="500" placeholder="Share a suggestion…"></textarea>
+              </div>
+              <div class="survey-question">
+                <label for="survey-desired-features">Are there features you’d like us to add? <span class="optional">(optional)</span></label>
+                <textarea id="survey-desired-features" name="desired_features" rows="3" maxlength="500" placeholder="Tell us what would be useful…"></textarea>
+              </div>
+              <button class="primary-button survey-submit" type="submit">Send feedback <span aria-hidden="true">→</span></button>
+            </form>
+          </div>
+        </section>
+
+        <footer class="app-footer"><span>AccessAble Way <span aria-hidden="true">·</span> A community prototype</span><span>Access info is community-contributed, not verified.</span></footer>
+      </main>
+    </div>
+
+    <dialog id="listing-issue-dialog" class="app-dialog place-request-dialog listing-issue-dialog" aria-labelledby="listing-issue-title">
+      <button class="dialog-close" data-close-dialog aria-label="Close listing issue report">×</button>
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> HELP KEEP THE DIRECTORY ACCURATE</div>
+      <h2 id="listing-issue-title">Report a listing issue</h2>
+      <p class="dialog-intro">Report a problem with <strong id="listing-issue-business"></strong>. Your report is anonymous and reviewed by the AccessAble Way team.</p>
+      <form id="listing-issue-form">
+        <label for="listing-issue-type">What’s wrong with this listing? <span class="required">*</span></label>
+        <select id="listing-issue-type" name="issue_type" required>
+          <option value="">Choose an issue</option>
+          <option>Incorrect business name</option>
+          <option>Incorrect address or location</option>
+          <option>Business closed or moved</option>
+          <option>Incorrect phone, website, or contact information</option>
+          <option>Incorrect category or other details</option>
+          <option>Accessibility information is incorrect</option>
+          <option>Duplicate listing</option>
+          <option>Other</option>
+        </select>
+        <label for="listing-issue-details">Additional details <span class="optional">(optional)</span></label>
+        <textarea id="listing-issue-details" name="details" rows="4" maxlength="500" placeholder="Share details that would help us review the issue…"></textarea>
+        <button class="primary-button form-submit" type="submit">Send report <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog id="detail-dialog" class="app-dialog" aria-labelledby="detail-title">
+      <button class="dialog-close" data-close-dialog aria-label="Close place details">×</button>
+      <div id="detail-content"></div>
+    </dialog>
+
+    <dialog id="report-dialog" class="app-dialog report-dialog" aria-labelledby="report-title">
+      <button class="dialog-close" data-close-dialog aria-label="Close report form">×</button>
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> HELP SOMEONE PLAN AHEAD</div>
+      <h2 id="report-title">Report a roadblock</h2>
+      <p class="dialog-intro">Share a temporary barrier or access issue. Please don’t include personal information.</p>
+      <form id="report-form">
+        <label for="report-location">Roadblock address <span class="required">*</span></label>
+        <input id="report-location" name="location" type="text" required placeholder="Street address or nearest intersection" maxlength="100" autocomplete="street-address">
+        <p class="report-location-help" id="report-location-help" role="status">Enter the roadblock’s street address or nearest intersection.</p>
+        <input id="report-latitude" name="latitude" type="hidden">
+        <input id="report-longitude" name="longitude" type="hidden">
+        <label for="report-type">What did you notice? <span class="required">*</span></label>
+        <select id="report-type" name="type" required>
+          <option value="">Choose a report type</option>
+          <option>Sidewalk blocked</option><option>Construction or detour</option><option>Curb ramp issue</option><option>Elevator out of service</option><option>Other access barrier</option>
+        </select>
+        <label for="report-note">Anything else to know? <span class="optional">(optional)</span></label>
+        <textarea id="report-note" name="note" rows="3" maxlength="240" placeholder="A short, helpful description…"></textarea>
+        <div class="photo-upload"><label for="report-photo">Add a photo <span class="optional">(optional)</span></label><input id="report-photo" name="photo" type="file" accept="image/*"><span class="upload-help">Photo uploads are not enabled yet.</span></div>
+        <div id="photo-name" class="photo-name" aria-live="polite"></div>
+        <div class="form-consent"><span aria-hidden="true">ⓘ</span> Reports are community contributions, not verified, and disappear from the map after 72 hours.</div>
+        <button class="primary-button form-submit" type="submit">Share report <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog id="place-request-dialog" class="app-dialog place-request-dialog" aria-labelledby="place-request-title">
+      <button class="dialog-close" data-close-dialog aria-label="Close location request form">×</button>
+      <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> HELP GROW THE DIRECTORY</div>
+      <h2 id="place-request-title">Request a location</h2>
+      <p class="dialog-intro">Tell us about a place you’d like to see in AccessAble Way. Requests are reviewed before being added.</p>
+      <form id="place-request-form">
+        <label for="request-place-name">Place name <span class="required">*</span></label>
+        <input id="request-place-name" name="name" type="text" required maxlength="120" autocomplete="organization" placeholder="Business or venue name">
+        <label for="request-place-address">Address <span class="required">*</span></label>
+        <input id="request-place-address" name="address" type="text" required maxlength="200" autocomplete="street-address" placeholder="Street address, Omaha">
+        <label for="request-place-details">Anything else we should know? <span class="optional">(optional)</span></label>
+        <textarea id="request-place-details" name="details" rows="3" maxlength="500" placeholder="Helpful context about this place…"></textarea>
+        <div class="photo-upload">
+          <label for="request-place-photos">Add photos <span class="optional">(optional)</span></label>
+          <input id="request-place-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <span class="upload-help">Up to 3 public photos, 5 MB each. JPG, PNG, or WebP.</span>
+        </div>
+        <div class="form-consent"><span aria-hidden="true">ⓘ</span> Please don’t include personal or sensitive information.</div>
+        <button class="primary-button form-submit" type="submit">Send request <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
