@@ -1,8 +1,7 @@
 const DIRECTORY_URL = "./omaha_businesses_glide.csv";
 const REPORT_LIFETIME_HOURS = 72;
+const CARD_IMAGE_FALLBACK = "./accessableway_thumbnail_long.png";
 const PHOTO_BUCKET = "community-photos";
-const DEFAULT_THUMBNAIL = "./accessableway_thumbnail_long.png";
-const NEARBY_REPORT_RADIUS_MILES = 1;
 const MAX_COMMUNITY_PHOTOS = 3;
 const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_EXTENSIONS = {
@@ -34,6 +33,7 @@ const STORAGE_KEYS = {
   ratings: "openway-omaha-ratings-v1",
   reports: "openway-omaha-reports-v1",
   favorites: "openway-omaha-favorites-v1",
+  textSize: "accessable-way-text-size-v1",
 };
 const FALLBACK_PLACES = [
   { id: "sample-archetype", name: "Archetype Coffee", category: "Coffee", address: "3926 Farnam Street, Omaha, NE", city: "Omaha", status: "Accessible", lat: 41.257917, lon: -95.973071 },
@@ -70,6 +70,8 @@ const state = {
   selectedRating: 0,
   activePlaceId: null,
   ratingExtrasAvailable: null,
+  userLocation: null,
+  textSize: 16,
 };
 
 const supabaseSettings = window.ACCESSABLE_SUPABASE || {};
@@ -85,13 +87,19 @@ const mapState = {
   community: null,
   placeMarkers: null,
   reportMarkers: null,
-  picker: null,
-  pickerMarker: null,
 };
 
 const elements = {
   grid: document.querySelector("#places-grid"),
   search: document.querySelector("#place-search"),
+  fontSizeToggle: document.querySelector("#font-size-toggle"),
+  fontSizePanel: document.querySelector("#font-size-panel"),
+  fontSizeRange: document.querySelector("#font-size-range"),
+  fontSizeValue: document.querySelector("#font-size-value"),
+  fontSizeReset: document.querySelector("#font-size-reset"),
+  distanceButton: document.querySelector("#distance-button"),
+  distanceButtonLabel: document.querySelector("#distance-button-label"),
+  distanceStatus: document.querySelector("#distance-status"),
   resultsTitle: document.querySelector("#results-title"),
   resultsSubtitle: document.querySelector("#results-subtitle"),
   mapCanvas: document.querySelector("#map-canvas"),
@@ -106,15 +114,13 @@ const elements = {
   listingIssueDialog: document.querySelector("#listing-issue-dialog"),
   listingIssueForm: document.querySelector("#listing-issue-form"),
   listingIssueBusiness: document.querySelector("#listing-issue-business"),
-  welcomeDialog: document.querySelector("#welcome-dialog"),
   surveyForm: document.querySelector("#website-survey-form"),
   photo: document.querySelector("#report-photo"),
   photoName: document.querySelector("#photo-name"),
-  reportLocationMap: document.querySelector("#report-location-map"),
   reportLatitude: document.querySelector("#report-latitude"),
   reportLongitude: document.querySelector("#report-longitude"),
-  reportCoordinates: document.querySelector("#report-coordinates"),
-  useCurrentLocation: document.querySelector("#use-current-location"),
+  reportLocation: document.querySelector("#report-location"),
+  reportLocationHelp: document.querySelector("#report-location-help"),
   toast: document.querySelector("#toast"),
 };
 
@@ -313,8 +319,8 @@ async function loadReports() {
 
   state.reports = (result.data || []).map((report) => ({
     id: report.id,
-    latitude: Number(report.latitude),
-    longitude: Number(report.longitude),
+    latitude: report.latitude === null || report.latitude === undefined ? null : Number(report.latitude),
+    longitude: report.longitude === null || report.longitude === undefined ? null : Number(report.longitude),
     type: report.type,
     location: report.location,
     note: report.note,
@@ -388,24 +394,24 @@ function communityPhotoUrl(path) {
   return data && data.publicUrl ? data.publicUrl : "";
 }
 
-function communityPhotoUrls(place) {
-  return (getRatings()[place.id] || [])
+function getCommunityPhotoUrls(placeId) {
+  return (getRatings()[placeId] || [])
     .flatMap((entry) => Array.isArray(entry.photo_paths) ? entry.photo_paths : [])
     .map(communityPhotoUrl)
     .filter(Boolean);
 }
 
 function renderBusinessGallery(place) {
-  const photos = communityPhotoUrls(place);
+  const photos = getCommunityPhotoUrls(place.id);
   const mainPhoto = photos[0]
     ? `<img src="${safeText(photos[0])}" alt="${safeText(`${place.name} community photo 1`)}">`
-    : `<img src="${DEFAULT_THUMBNAIL}" alt="AccessAble Way thumbnail; no community photo has been added for ${safeText(place.name)}">`;
+    : "";
   const thumbnails = Array.from({ length: 5 }, (_, slot) => {
     const index = slot + 1;
     const url = photos[index];
     return url
       ? `<button class="business-photo" type="button" data-photo-index="${index}" data-photo-url="${safeText(url)}" aria-label="Show community photo ${index + 1}"><img src="${safeText(url)}" alt="" loading="lazy"></button>`
-      : `<div class="business-photo business-photo-placeholder" aria-hidden="true"><img src="${DEFAULT_THUMBNAIL}" alt=""></div>`;
+      : `<div class="business-photo business-photo-placeholder" aria-hidden="true"></div>`;
   }).join("");
   const lastTile = photos.length > 6
     ? `<button class="business-photo photo-more" type="button" data-photo-next data-photo-urls="${safeText(JSON.stringify(photos))}" data-next-index="6" aria-label="Show more community photos">+${photos.length - 6}</button>`
@@ -441,6 +447,48 @@ function renderRatingRows(placeId) {
     : `<p class="feature-empty">No ratings yet. Your perspective can help someone plan.</p>`;
 }
 
+function reportsForPlace(place) {
+  const normalizeAddress = (address) => String(address || "")
+    .split(",")[0]
+    .toLowerCase()
+    .replace(/\bst\b/g, "street")
+    .replace(/\bave\b/g, "avenue")
+    .replace(/\brd\b/g, "road")
+    .replace(/\bblvd\b/g, "boulevard")
+    .replace(/\bdr\b/g, "drive")
+    .replace(/\bct\b/g, "court")
+    .replace(/\bln\b/g, "lane")
+    .replace(/\bpkwy\b/g, "parkway")
+    .replace(/\bhwy\b/g, "highway")
+    .replace(/[^a-z0-9]/g, "");
+  const placeAddress = normalizeAddress(place.address);
+  const hasCoordinates = Number.isFinite(place.lat) && Number.isFinite(place.lon);
+  return getReports().filter(isActiveReport).filter((report) => {
+    const sameAddress = placeAddress && normalizeAddress(report.location) === placeAddress;
+    const sameCoordinates = hasCoordinates
+      && Number(report.latitude) === place.lat
+      && Number(report.longitude) === place.lon;
+    return sameAddress || sameCoordinates;
+  }).sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime());
+}
+
+function renderPlaceReports(place) {
+  const reports = reportsForPlace(place);
+  return `
+    <section class="business-roadblocks" aria-labelledby="business-roadblocks-title">
+      <h3 class="business-section-title" id="business-roadblocks-title">Active roadblocks</h3>
+      ${reports.length
+        ? reports.map((report) => `
+          <article class="business-roadblock">
+            <strong>${safeText(report.type)}</strong>
+            <p>${safeText(report.location)}${report.note ? ` · ${safeText(report.note)}` : ""}</p>
+            <small>Reported ${safeText(new Date(report.createdAt).toLocaleString())}</small>
+          </article>`).join("")
+        : `<p class="feature-empty">No active roadblock reports for this location.</p>`}
+      <button class="outline-button detail-roadblock-open" type="button" data-roadblock-place-id="${safeText(place.id)}" aria-label="Report a roadblock at ${safeText(place.name)}">＋ Report a roadblock here</button>
+    </section>`;
+}
+
 function getReports() {
   return state.reports;
 }
@@ -471,6 +519,71 @@ function ratingsSummary(placeId) {
   if (!entries.length) return { count: 0, average: 0 };
   const average = entries.reduce((sum, entry) => sum + Number(entry.rating), 0) / entries.length;
   return { count: entries.length, average };
+}
+
+function distanceFromUser(place) {
+  if (!state.userLocation || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) return null;
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const latitudeDifference = radians(place.lat - state.userLocation.latitude);
+  const longitudeDifference = radians(place.lon - state.userLocation.longitude);
+  const startLatitude = radians(state.userLocation.latitude);
+  const endLatitude = radians(place.lat);
+  const haversine = Math.sin(latitudeDifference / 2) ** 2
+    + Math.cos(startLatitude) * Math.cos(endLatitude) * Math.sin(longitudeDifference / 2) ** 2;
+  return 3958.8 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
+
+function formatDistanceFromUser(place) {
+  const distance = distanceFromUser(place);
+  if (distance === null) return "";
+  return distance < 0.1 ? "<0.1 mi" : `${distance.toFixed(1)} mi`;
+}
+
+function updateDistanceDisplay() {
+  const enabled = Boolean(state.userLocation);
+  elements.distanceButton.setAttribute("aria-pressed", String(enabled));
+  elements.distanceButtonLabel.textContent = enabled ? "Hide distances" : "Show distance from me";
+  elements.distanceStatus.textContent = enabled
+    ? "Distances are approximate and your location isn’t saved."
+    : "Your location is used only to calculate distances on this page and isn’t saved.";
+  renderPlaces();
+}
+
+function toggleDistanceDisplay() {
+  if (state.userLocation) {
+    state.userLocation = null;
+    updateDistanceDisplay();
+    return;
+  }
+  if (!navigator.geolocation) {
+    showToast("This browser does not support location sharing.");
+    return;
+  }
+
+  elements.distanceButton.disabled = true;
+  elements.distanceButtonLabel.textContent = "Finding you…";
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      state.userLocation = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      };
+      elements.distanceButton.disabled = false;
+      updateDistanceDisplay();
+    },
+    (error) => {
+      elements.distanceButton.disabled = false;
+      elements.distanceButtonLabel.textContent = "Show distance from me";
+      if (error.code === error.PERMISSION_DENIED) {
+        showToast("Location permission was denied. Allow location access in your browser to show distances.");
+      } else if (error.code === error.TIMEOUT) {
+        showToast("Your location couldn’t be found in time. Please try again.");
+      } else {
+        showToast("Your location is unavailable. Please try again.");
+      }
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+  );
 }
 
 function isInFilter(place, filter) {
@@ -523,30 +636,32 @@ function renderPlaceCard(place, index) {
   const rating = ratingsSummary(place.id);
   const favorites = getFavorites();
   const favorite = favorites.includes(place.id);
-  const thumbnail = communityPhotoUrls(place)[0];
+  const thumbnail = getCommunityPhotoUrls(place.id)[0] || CARD_IMAGE_FALLBACK;
   const ratingLabel = rating.count
     ? `<span class="rating-mini"><span class="star" aria-hidden="true">★</span>${rating.average.toFixed(1)} <span class="note-count">(${rating.count})</span></span>`
     : `<span class="rating-mini muted-rating">No ratings yet</span>`;
   const address = place.address || `${place.city || "Omaha area"} · Address not listed`;
+  const distance = formatDistanceFromUser(place);
+  const placeCoordinatesAvailable = Number.isFinite(place.lat) && Number.isFinite(place.lon);
   return `
     <article class="place-card" tabindex="0" role="button" aria-label="View ${safeText(place.name)} details" data-place-id="${safeText(place.id)}">
-      <div class="place-art tone-${index % 6}">
+      <div class="place-art tone-${index % 6} has-photo">
+        <img class="place-card-image" src="${safeText(thumbnail)}" alt="" loading="lazy" decoding="async">
         <span class="place-category">${safeText(place.category)}</span>
-        <span class="place-art-icon" aria-hidden="true">${safeText(categoryIcon(place))}</span>
-        <img class="place-thumbnail${thumbnail ? "" : " place-thumbnail-default"}" src="${safeText(thumbnail || DEFAULT_THUMBNAIL)}" alt="${thumbnail ? `Community-submitted photo of ${safeText(place.name)}` : "AccessAble Way thumbnail; no community photo available"}" loading="lazy">
-        <span class="photo-source">${thumbnail ? "Community photo" : "AccessAble Way"}</span>
         <button class="favorite-button ${favorite ? "saved" : ""}" data-favorite-id="${safeText(place.id)}" aria-label="${favorite ? "Remove from" : "Save to"} favorites" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button>
       </div>
       <div class="place-info">
         <div class="place-title-row"><h3 title="${safeText(place.name)}">${safeText(place.name)}</h3>${ratingLabel}</div>
         <p class="place-address">${safeText(address)}</p>
-        <div class="place-meta"><span class="note-count">${rating.count ? (supabaseClient ? "Community ratings" : "Saved on this device") : "Add your perspective"}</span></div>
+        <div class="place-meta"><span class="note-count">${rating.count ? (supabaseClient ? "Community ratings" : "Saved on this device") : "Add your perspective"}</span>${distance ? `<span class="place-distance">${distance} away</span>` : ""}</div>
+        <button class="card-roadblock-button" type="button" data-roadblock-place-id="${safeText(place.id)}" aria-label="Report a roadblock at ${safeText(place.name)}" ${placeCoordinatesAvailable ? "" : "data-no-map-pin"}>＋ Report a roadblock here</button>
       </div>
     </article>`;
 }
 
 function renderPlaces() {
   const places = prioritizePlaces(getFilteredPlaces());
+  elements.grid.classList.toggle("search-results", Boolean(state.query));
   const displayPlaces = (state.query || state.filter !== "all" ? places : places.slice(0, 9));
   if (!displayPlaces.length) {
     elements.grid.innerHTML = `<div class="empty-state"><strong>No places found just yet</strong><p>Try a different search or clear your filters.</p><button class="text-button clear-filters">Clear search and filters <span aria-hidden="true">→</span></button></div>`;
@@ -581,95 +696,11 @@ function isActiveReport(report) {
   const expiresAt = new Date(report.expiresAt).getTime();
   const latitude = Number(report.latitude);
   const longitude = Number(report.longitude);
-  return Number.isFinite(expiresAt) && expiresAt > Date.now()
-    && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90
+  const hasNoCoordinates = (report.latitude === null || report.latitude === undefined)
+    && (report.longitude === null || report.longitude === undefined);
+  const hasCoordinates = Number.isFinite(latitude) && latitude >= -90 && latitude <= 90
     && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
-}
-
-function distanceBetweenPoints(first, second) {
-  const firstLatitude = Number(first.latitude ?? first.lat);
-  const firstLongitude = Number(first.longitude ?? first.lon);
-  const secondLatitude = Number(second.latitude ?? second.lat);
-  const secondLongitude = Number(second.longitude ?? second.lon);
-  if (![firstLatitude, firstLongitude, secondLatitude, secondLongitude].every(Number.isFinite)) return null;
-
-  const radians = (degrees) => degrees * Math.PI / 180;
-  const latitudeDifference = radians(secondLatitude - firstLatitude);
-  const longitudeDifference = radians(secondLongitude - firstLongitude);
-  const haversine = Math.sin(latitudeDifference / 2) ** 2
-    + Math.cos(radians(firstLatitude)) * Math.cos(radians(secondLatitude))
-    * Math.sin(longitudeDifference / 2) ** 2;
-  return 3958.8 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
-}
-
-function normalizeLocationLabel(value) {
-  const suffixes = {
-    ave: "avenue", av: "avenue",
-    blvd: "boulevard",
-    cir: "circle",
-    ct: "court",
-    dr: "drive",
-    hwy: "highway",
-    ln: "lane",
-    pkwy: "parkway",
-    pl: "place",
-    rd: "road",
-    st: "street", str: "street",
-    ter: "terrace",
-    trl: "trail",
-    wy: "way",
-  };
-  const directions = { n: "north", s: "south", e: "east", w: "west" };
-  return String(value || "")
-    .toLowerCase()
-    .replace(/[.,#]/g, " ")
-    .replace(/\b[a-z]+\b/g, (word) => suffixes[word] || directions[word] || word)
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-}
-
-function reportAddressMatchesPlace(report, place) {
-  const reportAddress = normalizeLocationLabel(report.location);
-  const placeAddress = normalizeLocationLabel(String(place.address || "").split(",")[0]);
-  if (!reportAddress || !placeAddress || !/^\d/.test(reportAddress) || !/^\d/.test(placeAddress)) return false;
-  return reportAddress === placeAddress
-    || reportAddress.startsWith(`${placeAddress} `)
-    || placeAddress.startsWith(`${reportAddress} `);
-}
-
-function nearbyReportsForPlace(place) {
-  return getReports()
-    .filter(isActiveReport)
-    .map((report) => ({
-      report,
-      distance: distanceBetweenPoints(place, report),
-      addressMatch: reportAddressMatchesPlace(report, place),
-    }))
-    .filter(({ distance, addressMatch }) => addressMatch || (distance !== null && distance <= NEARBY_REPORT_RADIUS_MILES))
-    .sort((first, second) => (first.distance ?? Infinity) - (second.distance ?? Infinity));
-}
-
-function renderNearbyRoadblocks(place) {
-  const nearbyReports = nearbyReportsForPlace(place);
-  return `
-    <section class="nearby-roadblocks" aria-labelledby="nearby-roadblocks-title">
-      <h3 class="business-section-title" id="nearby-roadblocks-title">Nearby roadblocks</h3>
-      <p class="nearby-roadblocks-disclaimer">Community-reported conditions may change; confirm before traveling.</p>
-      ${nearbyReports.length
-        ? `<div class="nearby-roadblock-list">${nearbyReports.map(({ report, distance }) => `
-          <article class="nearby-roadblock">
-            <strong>${safeText(report.type)}</strong>
-            <span>${safeText(report.location || "Pinned location")} · ${distance === null
-              ? "Address label matches"
-              : distance > NEARBY_REPORT_RADIUS_MILES && reportAddressMatchesPlace(report, place)
-                ? `Address matches; map pin is ${distance.toFixed(1)} mi away`
-                : `${distance < 0.1 ? "<0.1" : distance.toFixed(1)} mi away`}</span>
-            ${report.note ? `<p>${safeText(report.note)}</p>` : ""}
-            <small>Reported ${safeText(new Date(report.createdAt).toLocaleString())}</small>
-          </article>`).join("")}</div>`
-        : `<p class="nearby-roadblocks-empty">No active reports within ${NEARBY_REPORT_RADIUS_MILES} mile.</p>`}
-    </section>`;
+  return Number.isFinite(expiresAt) && expiresAt > Date.now() && (hasNoCoordinates || hasCoordinates);
 }
 
 function initializeCommunityMap() {
@@ -692,39 +723,6 @@ function initializeCommunityMap() {
   }).addTo(mapState.community);
   mapState.reportMarkers = window.L.layerGroup().addTo(mapState.community);
   return true;
-}
-
-function initializeReportPicker() {
-  if (mapState.picker) {
-    setTimeout(() => mapState.picker.invalidateSize(), 0);
-    return;
-  }
-  if (!window.L) {
-    showToast("The location picker could not load. Check your internet connection.");
-    return;
-  }
-
-  mapState.picker = window.L.map(elements.reportLocationMap, { scrollWheelZoom: false }).setView([41.2565, -95.9345], 13);
-  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(mapState.picker);
-  mapState.picker.on("click", (event) => selectReportLocation(event.latlng));
-  setTimeout(() => mapState.picker.invalidateSize(), 0);
-}
-
-function selectReportLocation(point) {
-  if (!Number.isFinite(point.lat) || !Number.isFinite(point.lng)
-    || point.lat < -90 || point.lat > 90 || point.lng < -180 || point.lng > 180) return;
-
-  if (!mapState.pickerMarker) {
-    mapState.pickerMarker = window.L.marker(point).addTo(mapState.picker);
-  } else {
-    mapState.pickerMarker.setLatLng(point);
-  }
-  elements.reportLatitude.value = point.lat.toFixed(7);
-  elements.reportLongitude.value = point.lng.toFixed(7);
-  elements.reportCoordinates.textContent = `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
 }
 
 function reportPopup(report) {
@@ -770,8 +768,9 @@ function renderMap() {
   mapState.placeMarkers.addLayers(placeMarkers);
 
   const reports = getReports().filter(isActiveReport);
+  const pinnedReports = reports.filter((report) => Number.isFinite(report.latitude) && Number.isFinite(report.longitude));
   mapState.reportMarkers.clearLayers();
-  reports.forEach((report) => {
+  pinnedReports.forEach((report) => {
     const marker = window.L.marker([report.latitude, report.longitude], {
       title: `${report.type}: ${report.location || "Pinned location"}`,
       alt: `Community report: ${report.type}`,
@@ -795,7 +794,7 @@ function renderMap() {
         <p>${safeText(report.location || "Pinned map location")}${report.note ? ` · ${safeText(report.note)}` : ""}</p>
         <span class="report-meta">Reported ${safeText(new Date(report.createdAt).toLocaleString())}</span></div>
       </article>`).join("")
-    : `<p class="report-list-empty">No active roadblock reports nearby. Share a pin to help others plan.</p>`;
+    : `<p class="report-list-empty">No active roadblock reports nearby. Share an address to help others plan.</p>`;
 }
 
 function openPlace(placeId) {
@@ -804,9 +803,14 @@ function openPlace(placeId) {
   state.activePlaceId = placeId;
   state.selectedRating = 0;
   const summary = ratingsSummary(placeId);
-  const roundedRating = Math.round(summary.average);
+  const placeDistance = formatDistanceFromUser(place);
+  const distanceDescription = placeDistance ? `<p class="business-distance">${placeDistance} from you</p>` : "";
   const overallRating = summary.count
-    ? `<div class="business-overall-rating"><span aria-label="${summary.average.toFixed(1)} out of 5">${"★".repeat(roundedRating)}${"☆".repeat(5 - roundedRating)}</span><strong>${summary.average.toFixed(1)}</strong><small>(${summary.count} ${summary.count === 1 ? "rating" : "ratings"})</small></div>`
+    ? `<div class="business-overall-rating"><span class="business-rating-stars" role="img" aria-label="${summary.average.toFixed(1)} out of 5 stars">${Array.from({ length: 5 }, (_, index) => {
+      const score = summary.average - index;
+      const fill = score >= 1 ? "filled" : score >= 0.5 ? "half" : "empty";
+      return `<span class="business-rating-star ${fill}" aria-hidden="true">${fill === "empty" ? "☆" : "★"}</span>`;
+    }).join("")}</span><strong>${summary.average.toFixed(1)}</strong><small>(${summary.count} ${summary.count === 1 ? "rating" : "ratings"})</small></div>`
     : `<p class="feature-empty">No ratings yet.</p>`;
   const description = place.description ? `<p class="business-description">${safeText(place.description)}</p>` : "";
   elements.detailContent.innerHTML = `
@@ -818,9 +822,10 @@ function openPlace(placeId) {
           <p class="detail-kicker">${safeText(place.category)}</p>
           <h2 id="detail-title">${safeText(place.name)}</h2>
           <p class="detail-address">${safeText(place.address || place.city || "Omaha area")} ${place.phone ? `· ${safeText(place.phone)}` : ""}</p>
+          ${distanceDescription}
           ${overallRating}
           ${description}
-          ${renderNearbyRoadblocks(place)}
+          ${renderPlaceReports(place)}
           <h3 class="business-section-title">Accessibility features</h3>
           ${renderFeatureSummary(placeId)}
           <p class="feature-disclaimer">Features are community-reported and haven’t been independently verified.</p>
@@ -834,7 +839,7 @@ function openPlace(placeId) {
             <h3>Rate this business</h3>
             <label id="rating-label">Your rating <span class="required">*</span></label>
             <div class="star-picker" role="group" aria-labelledby="rating-label">
-              ${[1, 2, 3, 4, 5].map((rating) => `<button type="button" data-rating="${rating}" aria-label="${rating} ${rating === 1 ? "star" : "stars"}" aria-pressed="false">★</button>`).join("")}
+              ${[1, 2, 3, 4, 5].map((rating) => `<button type="button" class="rating-star-button" data-rating="${rating}" aria-label="${rating} ${rating === 1 ? "star" : "stars"}" aria-pressed="false">★</button>`).join("")}
             </div>
             <label id="review-features-label">Accessibility features you noticed <span class="optional">(optional)</span></label>
             <div class="feature-picker" role="group" aria-labelledby="review-features-label">
@@ -852,7 +857,7 @@ function openPlace(placeId) {
         </section>
       </div>
     </div>`;
-  elements.detailDialog.showModal();
+  showAppDialog(elements.detailDialog);
 }
 
 async function addRating(placeId, rating, note, files, features) {
@@ -900,30 +905,30 @@ async function addRating(placeId, rating, note, files, features) {
   showToast(supabaseClient ? "Thanks for sharing with the community." : "Thanks! This rating is saved on this device.");
 }
 
-function clearReportLocation() {
-  if (mapState.pickerMarker && mapState.picker) {
-    mapState.picker.removeLayer(mapState.pickerMarker);
-    mapState.pickerMarker = null;
-  }
-  elements.reportLatitude.value = "";
-  elements.reportLongitude.value = "";
-  elements.reportCoordinates.textContent = "No location selected";
-}
-
 async function addReport(formData) {
   const location = String(formData.get("location") || "").trim();
   const type = String(formData.get("type") || "").trim();
   const latitudeValue = String(formData.get("latitude") || "");
   const longitudeValue = String(formData.get("longitude") || "");
-  const latitude = Number(latitudeValue);
-  const longitude = Number(longitudeValue);
-  if (!latitudeValue || !longitudeValue || !Number.isFinite(latitude) || !Number.isFinite(longitude)
-    || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-    showToast("Choose the report location on the map first.");
+  if (!location || location.length > 100) {
+    showToast("Enter the roadblock’s address before submitting.");
     return;
   }
   if (!type) {
     showToast("Choose a report type before submitting.");
+    return;
+  }
+  const hasLatitude = Boolean(latitudeValue);
+  const hasLongitude = Boolean(longitudeValue);
+  if (hasLatitude !== hasLongitude) {
+    showToast("The map location for this report is incomplete. Close the form and try again.");
+    return;
+  }
+  const latitude = hasLatitude ? Number(latitudeValue) : null;
+  const longitude = hasLongitude ? Number(longitudeValue) : null;
+  if (hasLatitude && (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+    || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180)) {
+    showToast("The map location for this report is invalid. Close the form and try again.");
     return;
   }
 
@@ -932,7 +937,7 @@ async function addReport(formData) {
     id: `report-${Date.now()}`,
     latitude,
     longitude,
-    location: location || "Pinned map location",
+    location,
     type,
     note: String(formData.get("note") || "").trim(),
     createdAt,
@@ -964,7 +969,6 @@ async function addReport(formData) {
   state.reports = [report, ...getReports()];
   elements.reportForm.reset();
   elements.photoName.textContent = "";
-  clearReportLocation();
   elements.reportDialog.close();
   renderMap();
   showToast(supabaseClient ? "Report shared with the community." : "Report saved on this device.");
@@ -1080,18 +1084,87 @@ async function submitWebsiteSurvey(formData) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function moveToastTo(host) {
+  const isOpen = elements.toast.matches(":popover-open");
+  if (elements.toast.parentElement === host) return;
+  if (isOpen) elements.toast.hidePopover();
+  host.append(elements.toast);
+  if (isOpen) elements.toast.showPopover();
+}
+
 function showToast(message) {
   if (!elements.toast) return;
   elements.toast.textContent = message;
-  elements.toast.classList.add("visible");
   clearTimeout(showToast.timeout);
-  showToast.timeout = setTimeout(() => elements.toast.classList.remove("visible"), 3900);
+  clearTimeout(showToast.closeTimeout);
+  const activeDialog = [...document.querySelectorAll("dialog.app-dialog[open]")].pop();
+  moveToastTo(activeDialog || document.body);
+  if (!elements.toast.matches(":popover-open")) elements.toast.showPopover();
+  requestAnimationFrame(() => elements.toast.classList.add("visible"));
+  showToast.timeout = setTimeout(() => {
+    elements.toast.classList.remove("visible");
+    showToast.closeTimeout = setTimeout(() => {
+      if (elements.toast.matches(":popover-open")) elements.toast.hidePopover();
+      moveToastTo(document.body);
+    }, 200);
+  }, 3900);
 }
+
+function showAppDialog(dialog) {
+  document.querySelectorAll("dialog[open]").forEach((openDialog) => {
+    if (openDialog !== dialog) openDialog.close();
+  });
+  if (!dialog.open) dialog.showModal();
+  if (elements.toast.matches(":popover-open")) moveToastTo(dialog);
+}
+
+function openRoadblockReport(place = null) {
+  elements.reportForm.reset();
+  elements.photoName.textContent = "";
+  elements.reportLatitude.value = "";
+  elements.reportLongitude.value = "";
+  if (place) {
+    elements.reportLocation.value = place.address || "";
+    const hasCoordinates = Number.isFinite(place.lat) && Number.isFinite(place.lon);
+    if (hasCoordinates) {
+      elements.reportLatitude.value = String(place.lat);
+      elements.reportLongitude.value = String(place.lon);
+    }
+    elements.reportLocationHelp.textContent = hasCoordinates
+      ? `A map pin will be placed at ${place.name}.`
+      : `No map coordinates are listed for ${place.name}; the address will appear in the report list without a pin.`;
+  } else {
+    elements.reportLocationHelp.textContent = "Enter the roadblock’s street address or nearest intersection. Address-only reports appear in the report list.";
+  }
+  showAppDialog(elements.reportDialog);
+}
+
+function setTextSize(size, { save = true } = {}) {
+  const validSize = size === null || (Number.isInteger(size) && size >= 20 && size <= 32 && size % 2 === 0);
+  if (!validSize) return;
+  state.textSize = size || 16;
+  document.documentElement.style.setProperty("--body-font-size", `${state.textSize}px`);
+  document.documentElement.style.setProperty("--heading-font-size", `${Math.max(28, state.textSize * 1.25)}px`);
+  elements.fontSizeRange.value = String(size || 20);
+  elements.fontSizeValue.value = size ? `${size === 20 ? "Large" : size === 32 ? "XXL" : `${size}px`} (${size}px)` : "Default (16px)";
+  elements.fontSizeRange.setAttribute("aria-valuetext", size ? `${size} pixels` : "Default, 16 pixels");
+  if (save && !writeStorage(STORAGE_KEYS.textSize, size)) return;
+}
+
+function toggleFontSizePanel(forceOpen = null) {
+  const open = forceOpen === null ? elements.fontSizePanel.hidden : forceOpen;
+  elements.fontSizePanel.hidden = !open;
+  elements.fontSizeToggle.setAttribute("aria-expanded", String(open));
+  if (open) elements.fontSizeRange.focus();
+}
+
+const savedTextSize = readStorage(STORAGE_KEYS.textSize, null);
+setTextSize(Number.isInteger(savedTextSize) ? savedTextSize : null, { save: false });
 
 const menu = {
   toggle: document.querySelector(".menu-toggle"),
   panel: document.querySelector("#site-menu"),
-  query: window.matchMedia("(max-width: 800px)"),
+  query: window.matchMedia("(max-width: 900px)"),
 };
 
 function isMenuOpen() {
@@ -1131,7 +1204,6 @@ menu.panel.addEventListener("keydown", (event) => {
 
 function switchView(view) {
   if (!["explore", "map", "survey"].includes(view)) return;
-  if (elements.welcomeDialog.open) elements.welcomeDialog.close();
   closeMenu();
   state.activeView = view;
   document.querySelectorAll(".view-panel").forEach((panel) => {
@@ -1194,6 +1266,18 @@ document.addEventListener("click", (event) => {
     return;
   }
   const placeCard = event.target.closest("[data-place-id]");
+  const roadblockPlaceButton = event.target.closest("[data-roadblock-place-id]");
+  if (roadblockPlaceButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    const place = state.places.find((item) => item.id === roadblockPlaceButton.dataset.roadblockPlaceId);
+    if (!place) {
+      showToast("Could not find this listing. Close and reopen the business page.");
+      return;
+    }
+    openRoadblockReport(place);
+    return;
+  }
   if (placeCard) {
     openPlace(placeCard.dataset.placeId);
     return;
@@ -1236,13 +1320,12 @@ document.addEventListener("click", (event) => {
   }
   const reportButton = event.target.closest(".report-open");
   if (reportButton) {
-    elements.reportDialog.showModal();
-    initializeReportPicker();
+    openRoadblockReport();
     return;
   }
   const placeRequestButton = event.target.closest(".request-place-open");
   if (placeRequestButton) {
-    elements.placeRequestDialog.showModal();
+    showAppDialog(elements.placeRequestDialog);
     return;
   }
   const listingIssueButton = event.target.closest(".listing-issue-open");
@@ -1254,7 +1337,7 @@ document.addEventListener("click", (event) => {
     }
     elements.listingIssueForm.reset();
     elements.listingIssueBusiness.textContent = place.name;
-    elements.listingIssueDialog.showModal();
+    showAppDialog(elements.listingIssueDialog);
     return;
   }
   const closeButton = event.target.closest("[data-close-dialog]");
@@ -1272,6 +1355,15 @@ document.addEventListener("click", (event) => {
   }
 });
 
+document.addEventListener("error", (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)
+    || !image.classList.contains("place-card-image")
+    || image.dataset.fallbackAttempted) return;
+  image.dataset.fallbackAttempted = "true";
+  image.src = CARD_IMAGE_FALLBACK;
+}, true);
+
 document.addEventListener("keydown", (event) => {
   if ((event.key === "Enter" || event.key === " ") && event.target.matches(".place-card")) {
     event.preventDefault();
@@ -1279,9 +1371,13 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape") {
     closeMenu({ restoreFocus: true });
-    const topDialog = elements.listingIssueDialog.open
-      ? elements.listingIssueDialog
-      : [...document.querySelectorAll("dialog[open]")].pop();
+    if (!elements.fontSizePanel.hidden) {
+      event.preventDefault();
+      toggleFontSizePanel(false);
+      elements.fontSizeToggle.focus();
+      return;
+    }
+    const topDialog = [...document.querySelectorAll("dialog[open]")].pop();
     if (topDialog) {
       event.preventDefault();
       topDialog.close();
@@ -1297,6 +1393,15 @@ document.querySelector("#search-button").addEventListener("click", () => {
   state.query = elements.search.value;
   renderPlaces();
   elements.search.focus();
+});
+elements.distanceButton.addEventListener("click", toggleDistanceDisplay);
+elements.fontSizeToggle.addEventListener("click", () => toggleFontSizePanel());
+elements.fontSizeRange.addEventListener("input", () => setTextSize(Number(elements.fontSizeRange.value)));
+elements.fontSizeReset.addEventListener("click", () => setTextSize(null));
+document.addEventListener("click", (event) => {
+  if (!elements.fontSizePanel.hidden && !event.target.closest(".font-size-control")) {
+    toggleFontSizePanel(false);
+  }
 });
 elements.photo.addEventListener("change", () => {
   const file = elements.photo.files[0];
@@ -1356,26 +1461,6 @@ elements.surveyForm.addEventListener("submit", (event) => {
       if (submitButton.isConnected) submitButton.disabled = false;
     });
 });
-elements.useCurrentLocation.addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    showToast("This browser does not support location sharing.");
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      const point = window.L.latLng(position.coords.latitude, position.coords.longitude);
-      initializeReportPicker();
-      if (!mapState.picker) return;
-      mapState.picker.setView(point, 17);
-      selectReportLocation(point);
-    },
-    (error) => {
-      console.error("Could not get the visitor's location.", error);
-      showToast("Location was unavailable. You can still place a pin on the map.");
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-  );
-});
 elements.detailContent.addEventListener("change", (event) => {
   const checkbox = event.target.closest(".feature-option input[type='checkbox']");
   if (checkbox) checkbox.closest(".feature-option").classList.toggle("selected", checkbox.checked);
@@ -1419,10 +1504,14 @@ document.querySelectorAll(".app-dialog").forEach((dialog) => {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
+  dialog.addEventListener("close", () => {
+    if (!elements.toast.matches(":popover-open") || elements.toast.parentElement !== dialog) return;
+    const activeDialog = [...document.querySelectorAll("dialog.app-dialog[open]")].pop();
+    moveToastTo(activeDialog || document.body);
+  });
 });
 
 renderMap();
-elements.welcomeDialog.showModal();
 Promise.all([loadPlaces(), loadRatings(), loadReports()]).then(() => {
   renderPlaces();
   renderMap();

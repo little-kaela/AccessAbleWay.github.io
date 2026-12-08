@@ -74,8 +74,8 @@ create policy "Anyone can submit valid ratings"
 
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
-  latitude double precision not null check (latitude between -90 and 90),
-  longitude double precision not null check (longitude between -180 and 180),
+  latitude double precision check (latitude between -90 and 90),
+  longitude double precision check (longitude between -180 and 180),
   type text not null check (type in (
     'Sidewalk blocked',
     'Construction or detour',
@@ -88,6 +88,15 @@ create table if not exists public.reports (
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '72 hours')
 );
+
+alter table public.reports
+  alter column latitude drop not null,
+  alter column longitude drop not null;
+
+alter table public.reports drop constraint if exists reports_coordinates_pair;
+alter table public.reports
+  add constraint reports_coordinates_pair
+  check ((latitude is null) = (longitude is null));
 
 create index if not exists reports_expires_at_idx on public.reports (expires_at);
 
@@ -110,6 +119,14 @@ create policy "Anyone can submit short-lived reports"
   with check (
     expires_at > now()
     and expires_at <= now() + interval '72 hours'
+    and char_length(btrim(location)) between 1 and 100
+    and (
+      (latitude is null and longitude is null)
+      or (
+        latitude between -90 and 90
+        and longitude between -180 and 180
+      )
+    )
   );
 
 create table if not exists public.place_requests (
