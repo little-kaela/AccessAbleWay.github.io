@@ -114,7 +114,6 @@ const elements = {
   listingIssueDialog: document.querySelector("#listing-issue-dialog"),
   listingIssueForm: document.querySelector("#listing-issue-form"),
   listingIssueBusiness: document.querySelector("#listing-issue-business"),
-  surveyForm: document.querySelector("#website-survey-form"),
   photo: document.querySelector("#report-photo"),
   photoName: document.querySelector("#photo-name"),
   reportLatitude: document.querySelector("#report-latitude"),
@@ -642,7 +641,6 @@ function renderPlaceCard(place, index) {
     : `<span class="rating-mini muted-rating">No ratings yet</span>`;
   const address = place.address || `${place.city || "Omaha area"} · Address not listed`;
   const distance = formatDistanceFromUser(place);
-  const placeCoordinatesAvailable = Number.isFinite(place.lat) && Number.isFinite(place.lon);
   return `
     <article class="place-card" tabindex="0" role="button" aria-label="View ${safeText(place.name)} details" data-place-id="${safeText(place.id)}">
       <div class="place-art tone-${index % 6} has-photo">
@@ -654,7 +652,6 @@ function renderPlaceCard(place, index) {
         <div class="place-title-row"><h3 title="${safeText(place.name)}">${safeText(place.name)}</h3>${ratingLabel}</div>
         <p class="place-address">${safeText(address)}</p>
         <div class="place-meta"><span class="note-count">${rating.count ? (supabaseClient ? "Community ratings" : "Saved on this device") : "Add your perspective"}</span>${distance ? `<span class="place-distance">${distance} away</span>` : ""}</div>
-        <button class="card-roadblock-button" type="button" data-roadblock-place-id="${safeText(place.id)}" aria-label="Report a roadblock at ${safeText(place.name)}" ${placeCoordinatesAvailable ? "" : "data-no-map-pin"}>＋ Report a roadblock here</button>
       </div>
     </article>`;
 }
@@ -1040,50 +1037,6 @@ async function submitListingIssue(formData) {
   showToast("Thanks for helping us keep the directory accurate.");
 }
 
-async function submitWebsiteSurvey(formData) {
-  const easeRating = Number(formData.get("ease_rating"));
-  const readabilityRating = Number(formData.get("readability_rating"));
-  const task = String(formData.get("task") || "");
-  const foundInfo = String(formData.get("found_info") || "");
-  const assistiveTechnology = String(formData.get("assistive_technology") || "");
-  const assistiveTechnologyExperience = String(formData.get("assistive_technology_experience") || "");
-  const workedWell = String(formData.get("worked_well") || "").trim();
-  const improvements = String(formData.get("improvements") || "").trim();
-  const desiredFeatures = String(formData.get("desired_features") || "").trim();
-
-  if (!Number.isInteger(easeRating) || easeRating < 1 || easeRating > 5
-    || !Number.isInteger(readabilityRating) || readabilityRating < 1 || readabilityRating > 5
-    || !task || !foundInfo || !assistiveTechnologyExperience) {
-    showToast("Answer the required survey questions before submitting.");
-    return;
-  }
-  if (!supabaseClient) {
-    showToast("Survey responses can’t be saved until Supabase is connected.");
-    return;
-  }
-
-  const { error } = await supabaseClient.from("website_feedback").insert({
-    ease_rating: easeRating,
-    readability_rating: readabilityRating,
-    task,
-    found_info: foundInfo,
-    assistive_technology: assistiveTechnology,
-    assistive_technology_experience: assistiveTechnologyExperience,
-    worked_well: workedWell,
-    improvements,
-    desired_features: desiredFeatures,
-  });
-  if (error) {
-    console.error("Could not save website survey response to Supabase.", error);
-    showToast("Your feedback could not be saved. Check that the website_feedback table is set up.");
-    return;
-  }
-
-  elements.surveyForm.reset();
-  showToast("Thank you for helping us improve AccessAble Way.");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
 function moveToastTo(host) {
   const isOpen = elements.toast.matches(":popover-open");
   if (elements.toast.parentElement === host) return;
@@ -1203,7 +1156,7 @@ menu.panel.addEventListener("keydown", (event) => {
 });
 
 function switchView(view) {
-  if (!["explore", "map", "survey"].includes(view)) return;
+  if (!["explore", "map"].includes(view)) return;
   closeMenu();
   state.activeView = view;
   document.querySelectorAll(".view-panel").forEach((panel) => {
@@ -1222,7 +1175,6 @@ function switchView(view) {
   document.querySelector("#topbar-context").textContent = ({
     explore: "Find your next stop",
     map: "Community access map",
-    survey: "Website survey",
   })[view];
   if (view === "map") {
     renderMap();
@@ -1442,20 +1394,6 @@ elements.listingIssueForm.addEventListener("submit", (event) => {
     .catch((error) => {
       console.error("Could not submit listing issue report.", error);
       showToast("Your report could not be saved. Please try again.");
-    })
-    .finally(() => {
-      if (submitButton.isConnected) submitButton.disabled = false;
-    });
-});
-elements.surveyForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!elements.surveyForm.reportValidity()) return;
-  const submitButton = elements.surveyForm.querySelector("[type='submit']");
-  submitButton.disabled = true;
-  submitWebsiteSurvey(new FormData(elements.surveyForm))
-    .catch((error) => {
-      console.error("Could not submit website survey.", error);
-      showToast("Your feedback could not be saved. Please try again.");
     })
     .finally(() => {
       if (submitButton.isConnected) submitButton.disabled = false;

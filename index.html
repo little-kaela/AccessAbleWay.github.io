@@ -44,9 +44,6 @@
             <span class="nav-icon map-icon" aria-hidden="true">⌖</span><span>Community map</span>
             <span class="nav-count" id="report-count">0</span>
           </button>
-          <button class="nav-link" data-view="survey">
-            <span class="nav-icon" aria-hidden="true">✧</span><span>Website survey</span>
-          </button>
         </nav>
 
         <div class="sidebar-bottom">
@@ -86,27 +83,11 @@
         </header>
 
         <section class="view-panel active" id="explore-view" aria-labelledby="explore-title">
-          <div class="explore-intro-row">
-            <div class="page-intro">
-              <div class="eyebrow"><span class="eyebrow-line"></span> ACCESS IS A SHARED JOURNEY</div>
-              <h1 id="explore-title">Go where you <span>feel welcome.</span></h1>
-              <p class="intro-copy">Find places around Omaha, hear from people who’ve been there, and make the day your own.</p>
-              <button class="outline-button request-place-open" type="button"><span aria-hidden="true">＋</span> Request a location</button>
-            </div>
-            <aside class="community-notes" aria-labelledby="community-notes-title">
-              <div class="community-notes-heading">
-                <div>
-                  <div class="eyebrow small-eyebrow">A message from the developers</div>
-                  <h2 id="community-notes-title">Thanks for being apart of our project!</h2>
-                </div>
-                <span class="community-notes-icon" aria-hidden="true">“</span>
-              </div>
-              <article class="community-note-item community-note-featured">
-                <p>We’re so glad you’re here. We hope this website can be a helpful tool to give you the independance you deserve!</p>
-                <p>Want to help us make it even better? Visit our survey page and share your thoughts. Your feedback helps us build a more useful, welcoming tool for the community.</p>
-                <p>No time to share feedback? No pressure, we’re just happy you stopped by!</p>
-              </article>
-            </aside>
+          <div class="page-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ACCESS IS A SHARED JOURNEY</div>
+            <h1 id="explore-title">Go where you <span>feel welcome.</span></h1>
+            <p class="intro-copy">Find places around Omaha, hear from people who’ve been there, and make the day your own.</p>
+            <button class="outline-button request-place-open" type="button"><span aria-hidden="true">＋</span> Request a location</button>
           </div>
 
           <div class="search-panel">
@@ -175,94 +156,6 @@
               <button class="outline-button report-open"><span aria-hidden="true">＋</span> Add a report</button>
               <div class="sample-note"><span aria-hidden="true">ⓘ</span><span>Reports expire after 72 hours. Reports made from a business page include a map pin; address-only reports appear here without one. Community reports are not verified.</span></div>
             </aside>
-          </div>
-        </section>
-
-        <section class="view-panel" id="survey-view" aria-labelledby="survey-title" hidden>
-          <div class="page-intro">
-            <div class="eyebrow"><span class="eyebrow-line"></span> HELP US MAKE ACCESSABLE WAY BETTER</div>
-            <h1 id="survey-title">How was your <span>experience?</span></h1>
-            <p class="intro-copy">Your feedback helps us improve the website for everyone. This survey is anonymous; please don’t include personal or sensitive information.</p>
-          </div>
-          <div class="survey-card">
-            <form id="website-survey-form" class="survey-form">
-              <fieldset class="survey-question">
-                <legend>Overall, how easy was AccessAble Way to use? <span class="required">*</span></legend>
-                <div class="survey-rating-options">
-                  <label><input type="radio" name="ease_rating" value="1" required><span>1</span><small>Very difficult</small></label>
-                  <label><input type="radio" name="ease_rating" value="2"><span>2</span></label>
-                  <label><input type="radio" name="ease_rating" value="3"><span>3</span></label>
-                  <label><input type="radio" name="ease_rating" value="4"><span>4</span></label>
-                  <label><input type="radio" name="ease_rating" value="5"><span>5</span><small>Very easy</small></label>
-                </div>
-              </fieldset>
-              <div class="survey-question">
-                <fieldset class="survey-rating-question">
-                  <legend>Text size is: <span class="required">*</span></legend>
-                  <div class="survey-rating-options">
-                    <label><input type="radio" name="readability_rating" value="1" required><span>1</span><small>Too small</small></label>
-                    <label><input type="radio" name="readability_rating" value="2"><span>2</span></label>
-                    <label><input type="radio" name="readability_rating" value="3"><span>3</span></label>
-                    <label><input type="radio" name="readability_rating" value="4"><span>4</span></label>
-                    <label><input type="radio" name="readability_rating" value="5"><span>5</span><small>Too big</small></label>
-                  </div>
-                </fieldset>
-              </div>
-              <div class="survey-question">
-                <label for="survey-task">What were you trying to do? <span class="required">*</span></label>
-                <select id="survey-task" name="task" required>
-                  <option value="">Choose one</option>
-                  <option>Explore places</option>
-                  <option>Rate a business</option>
-                  <option>Request a location</option>
-                  <option>Use the community map</option>
-                  <option>Other</option>
-                </select>
-              </div>
-              <div class="survey-question">
-                <label for="survey-found-info">Did you find what you needed? <span class="required">*</span></label>
-                <select id="survey-found-info" name="found_info" required>
-                  <option value="">Choose one</option>
-                  <option>Yes</option>
-                  <option>Partly</option>
-                  <option>No</option>
-                </select>
-              </div>
-              <div class="survey-question">
-                <label for="survey-assistive-tech">Did you use an assistive technology? <span class="optional">(optional)</span></label>
-                <select id="survey-assistive-tech" name="assistive_technology">
-                  <option value="">Prefer not to say</option>
-                  <option>Screen reader</option>
-                  <option>Keyboard navigation</option>
-                  <option>Voice control</option>
-                  <option>Other assistive technology</option>
-                  <option>I did not use assistive technology</option>
-                </select>
-              </div>
-              <div class="survey-question">
-                <label for="survey-assistive-experience">If you used assistive technology, how well did the website work with it? <span class="required">*</span></label>
-                <select id="survey-assistive-experience" name="assistive_technology_experience" required>
-                  <option value="">Choose one</option>
-                  <option>It worked well</option>
-                  <option>It worked somewhat</option>
-                  <option>It did not work well</option>
-                  <option>I did not use assistive technology</option>
-                </select>
-              </div>
-              <div class="survey-question">
-                <label for="survey-worked-well">What worked well? <span class="optional">(optional)</span></label>
-                <textarea id="survey-worked-well" name="worked_well" rows="3" maxlength="500" placeholder="Tell us what was helpful…"></textarea>
-              </div>
-              <div class="survey-question">
-                <label for="survey-improvements">What should we improve? <span class="optional">(optional)</span></label>
-                <textarea id="survey-improvements" name="improvements" rows="3" maxlength="500" placeholder="Share a suggestion…"></textarea>
-              </div>
-              <div class="survey-question">
-                <label for="survey-desired-features">Are there features you’d like us to add? <span class="optional">(optional)</span></label>
-                <textarea id="survey-desired-features" name="desired_features" rows="3" maxlength="500" placeholder="Tell us what would be useful…"></textarea>
-              </div>
-              <button class="primary-button survey-submit" type="submit">Send feedback <span aria-hidden="true">→</span></button>
-            </form>
           </div>
         </section>
 
