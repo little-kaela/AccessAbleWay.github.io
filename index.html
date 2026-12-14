@@ -37,8 +37,11 @@
 
         <div class="side-label">YOUR OMAHA</div>
         <nav class="nav-links">
-          <button class="nav-link active" data-view="explore" aria-current="page">
-            <span class="nav-icon" aria-hidden="true">⌕</span><span>Explore places</span>
+          <button class="nav-link active" data-view="search" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">⌕</span><span>Search places</span>
+          </button>
+          <button class="nav-link" data-view="explore">
+            <span class="nav-icon" aria-hidden="true">✦</span><span>Explore</span>
           </button>
           <button class="nav-link" data-view="map">
             <span class="nav-icon map-icon" aria-hidden="true">⌖</span><span>Community map</span>
@@ -82,22 +85,12 @@
           </div>
         </header>
 
-        <section class="view-panel active" id="explore-view" aria-labelledby="explore-title">
+        <section class="view-panel" id="explore-view" aria-labelledby="explore-title" hidden>
           <div class="page-intro">
             <div class="eyebrow"><span class="eyebrow-line"></span> ACCESS IS A SHARED JOURNEY</div>
             <h1 id="explore-title">Go where you <span>feel welcome.</span></h1>
             <p class="intro-copy">Find places around Omaha, hear from people who’ve been there, and make the day your own.</p>
             <button class="outline-button request-place-open" type="button"><span aria-hidden="true">＋</span> Request a location</button>
-          </div>
-
-          <div class="search-panel">
-            <div class="search-box">
-              <span class="search-symbol" aria-hidden="true">⌕</span>
-              <label class="sr-only" for="place-search">Search places, addresses, categories, or neighborhoods</label>
-              <input id="place-search" type="search" placeholder="Try a place name, address, or neighborhood" autocomplete="off">
-              <span class="search-location"><span aria-hidden="true">⌖</span> Omaha, NE</span>
-            </div>
-            <button class="primary-button search-action" id="search-button"><span aria-hidden="true">⌕</span><span>Find a place</span></button>
           </div>
 
           <div class="distance-control">
@@ -122,15 +115,42 @@
 
           <div class="section-heading results-heading">
             <div>
-              <h2 id="results-title">Places to get you started</h2>
-              <p id="results-subtitle">Local listings with room for your perspective.</p>
+              <h2 id="explore-results-title">All Omaha businesses</h2>
+              <p id="explore-results-subtitle">Browse the full directory or filter by category.</p>
             </div>
             <button class="subtle-button" data-view="map"><span aria-hidden="true">⌖</span> See community map <span aria-hidden="true">→</span></button>
           </div>
 
-          <div class="places-grid" id="places-grid" aria-live="polite">
-            <div class="loading-card"><span class="loading-spinner" aria-hidden="true"></span>Finding places around Omaha…</div>
+          <div class="places-grid" id="explore-places-grid" aria-live="polite"></div>
+          <div class="data-note"><span aria-hidden="true">ⓘ</span><span>Accessibility details and community reports can be incomplete or out of date. Confirm directly with a venue before visiting.</span></div>
+        </section>
+
+        <section class="view-panel active" id="search-view" aria-labelledby="search-title">
+          <div class="page-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> FIND YOUR NEXT STOP</div>
+            <h1 id="search-title">Find a place that <span>fits your day.</span></h1>
+            <p class="intro-copy">Search by business name, address, category, or neighborhood to see matching places.</p>
           </div>
+
+          <form class="search-panel" id="place-search-form" role="search">
+            <div class="search-box">
+              <span class="search-symbol" aria-hidden="true">⌕</span>
+              <label class="sr-only" for="place-search">Search places, addresses, categories, or neighborhoods</label>
+              <input id="place-search" type="search" placeholder="Try a place name, address, or neighborhood" autocomplete="off">
+              <span class="search-location"><span aria-hidden="true">⌖</span> Omaha, NE</span>
+            </div>
+            <button class="primary-button search-action" id="search-button" type="submit"><span aria-hidden="true">⌕</span><span>Find a place</span></button>
+          </form>
+
+          <div class="section-heading results-heading">
+            <div>
+              <h2 id="search-results-title">Search results</h2>
+              <p id="search-results-subtitle">Enter a business, address, category, or neighborhood to see matches.</p>
+            </div>
+            <button class="subtle-button" data-view="map"><span aria-hidden="true">⌖</span> See community map <span aria-hidden="true">→</span></button>
+          </div>
+
+          <div class="places-grid" id="search-places-grid" aria-live="polite"></div>
           <div class="data-note"><span aria-hidden="true">ⓘ</span><span>Accessibility details and community reports can be incomplete or out of date. Confirm directly with a venue before visiting.</span></div>
         </section>
 

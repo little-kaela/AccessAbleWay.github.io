@@ -9,16 +9,22 @@ const PHOTO_EXTENSIONS = {
   "image/png": "png",
   "image/webp": "webp",
 };
-const ACCESSIBILITY_FEATURES = [
-  "Step-free entrance",
-  "Wheelchair ramp",
-  "Accessible restroom",
-  "Accessible parking",
-  "Automatic door",
-  "Elevator",
-  "Wide aisles",
-  "Wheelchair seating",
+const CONDITIONAL_ACCESS_ITEMS = [
+  { requiredField: "ramp_required", presentField: "ramp_present", label: "Wheelchair ramp", weight: 25 },
+  { requiredField: "elevator_required", presentField: "elevator_present", label: "Elevator", weight: 25 },
 ];
+const DIRECT_ACCESS_ITEMS = [
+  { field: "disabled_parking", label: "Disabled parking", weight: 10 },
+  { field: "accessible_restroom_stalls", label: "Wheelchair-accessible restroom stalls", weight: 10 },
+  { field: "wide_aisles", label: "Wide aisles", weight: 10 },
+  { field: "rest_areas", label: "Areas to sit and rest", weight: 5 },
+  { field: "automatic_doors", label: "Automatic doors", weight: 20 },
+];
+const ACCESS_ANSWER_LABELS = {
+  yes: "Yes",
+  no: "No",
+  not_sure: "Not sure",
+};
 const LISTING_ISSUE_TYPES = [
   "Incorrect business name",
   "Incorrect address or location",
@@ -66,10 +72,9 @@ const state = {
   reports: [],
   query: "",
   filter: "all",
-  activeView: "explore",
-  selectedRating: 0,
+  activeView: "search",
   activePlaceId: null,
-  ratingExtrasAvailable: null,
+  ratingSchemaAvailable: null,
   userLocation: null,
   textSize: 16,
 };
@@ -90,7 +95,9 @@ const mapState = {
 };
 
 const elements = {
-  grid: document.querySelector("#places-grid"),
+  exploreGrid: document.querySelector("#explore-places-grid"),
+  searchGrid: document.querySelector("#search-places-grid"),
+  searchForm: document.querySelector("#place-search-form"),
   search: document.querySelector("#place-search"),
   fontSizeToggle: document.querySelector("#font-size-toggle"),
   fontSizePanel: document.querySelector("#font-size-panel"),
@@ -100,8 +107,10 @@ const elements = {
   distanceButton: document.querySelector("#distance-button"),
   distanceButtonLabel: document.querySelector("#distance-button-label"),
   distanceStatus: document.querySelector("#distance-status"),
-  resultsTitle: document.querySelector("#results-title"),
-  resultsSubtitle: document.querySelector("#results-subtitle"),
+  exploreResultsTitle: document.querySelector("#explore-results-title"),
+  exploreResultsSubtitle: document.querySelector("#explore-results-subtitle"),
+  searchResultsTitle: document.querySelector("#search-results-title"),
+  searchResultsSubtitle: document.querySelector("#search-results-subtitle"),
   mapCanvas: document.querySelector("#map-canvas"),
   reportList: document.querySelector("#report-list"),
   reportCount: document.querySelector("#report-count"),
@@ -235,7 +244,20 @@ async function loadPlaces() {
 
 async function loadRatings() {
   if (!hasSupabaseConfig) {
-    state.ratings = readStorage(STORAGE_KEYS.ratings, {});
+    const storedRatings = readStorage(STORAGE_KEYS.ratings, {});
+    const localRatings = {};
+    let removedLegacyRatings = false;
+    Object.entries(storedRatings).forEach(([placeId, entries]) => {
+      if (!Array.isArray(entries)) {
+        localRatings[placeId] = entries;
+        return;
+      }
+      const checklistEntries = entries.filter(hasChecklist);
+      if (checklistEntries.length !== entries.length) removedLegacyRatings = true;
+      if (checklistEntries.length) localRatings[placeId] = checklistEntries;
+    });
+    state.ratings = localRatings;
+    if (removedLegacyRatings) writeStorage(STORAGE_KEYS.ratings, localRatings);
     return;
   }
   if (!supabaseClient) {
@@ -244,19 +266,26 @@ async function loadRatings() {
   }
 
   let result;
-  let ratingExtrasAvailable = false;
+  let ratingSchemaAvailable = false;
   try {
     result = await supabaseClient
       .from("ratings")
-      .select("place_id, rating, note, photo_paths, features, created_at")
+      .select("place_id, rating, note, photo_paths, ramp_required, ramp_present, disabled_parking, accessible_restroom_stalls, elevator_required, elevator_present, wide_aisles, rest_areas, automatic_doors, created_at")
       .order("created_at", { ascending: true });
-    if (result.error && ["42703", "PGRST204"].includes(result.error.code) && /(photo_paths|features)/i.test(result.error.message || "")) {
+    if (result.error && ["42703", "PGRST204"].includes(result.error.code)
+      && /(ramp_required|ramp_present|disabled_parking|accessible_restroom_stalls|elevator_required|elevator_present|wide_aisles|rest_areas|automatic_doors)/i.test(result.error.message || "")) {
+      result = await supabaseClient
+        .from("ratings")
+        .select("place_id, rating, note, photo_paths, created_at")
+        .order("created_at", { ascending: true });
+    } else if (!result.error) {
+      ratingSchemaAvailable = true;
+    }
+    if (result.error && ["42703", "PGRST204"].includes(result.error.code) && /photo_paths/i.test(result.error.message || "")) {
       result = await supabaseClient
         .from("ratings")
         .select("place_id, rating, note, created_at")
         .order("created_at", { ascending: true });
-    } else if (!result.error) {
-      ratingExtrasAvailable = true;
     }
   } catch (error) {
     console.error("Could not load shared ratings from Supabase.", error);
@@ -270,14 +299,22 @@ async function loadRatings() {
     return;
   }
 
-  state.ratingExtrasAvailable = ratingExtrasAvailable;
+  state.ratingSchemaAvailable = ratingSchemaAvailable;
   state.ratings = (result.data || []).reduce((ratings, entry) => {
     if (!ratings[entry.place_id]) ratings[entry.place_id] = [];
     ratings[entry.place_id].push({
-      rating: entry.rating,
+      rating: entry.rating ?? null,
       note: entry.note,
       photo_paths: entry.photo_paths || [],
-      features: entry.features || [],
+      ramp_required: entry.ramp_required || null,
+      ramp_present: entry.ramp_present || null,
+      disabled_parking: entry.disabled_parking || null,
+      accessible_restroom_stalls: entry.accessible_restroom_stalls || null,
+      elevator_required: entry.elevator_required || null,
+      elevator_present: entry.elevator_present || null,
+      wide_aisles: entry.wide_aisles || null,
+      rest_areas: entry.rest_areas || null,
+      automatic_doors: entry.automatic_doors || null,
       date: entry.created_at,
     });
     return ratings;
@@ -366,9 +403,9 @@ async function uploadCommunityPhotos(files, folder) {
     showToast("Photo uploads require the shared Supabase database.");
     return null;
   }
-  if (!state.ratingExtrasAvailable) {
-    showToast(state.ratingExtrasAvailable === false
-      ? "Run the updated Supabase schema before uploading photos or access features."
+  if (state.ratingSchemaAvailable !== true) {
+    showToast(state.ratingSchemaAvailable === false
+      ? "Run the updated Supabase schema before uploading photos or accessibility ratings."
       : "Could not verify the photo schema. Reload the page and try again.");
     return null;
   }
@@ -414,7 +451,7 @@ function renderBusinessGallery(place) {
   }).join("");
   const lastTile = photos.length > 6
     ? `<button class="business-photo photo-more" type="button" data-photo-next data-photo-urls="${safeText(JSON.stringify(photos))}" data-next-index="6" aria-label="Show more community photos">+${photos.length - 6}</button>`
-    : `<button class="business-photo business-photo-add" type="button" data-add-photo aria-label="Add photos with your rating">+</button>`;
+    : `<button class="business-photo business-photo-add" type="button" data-add-photo aria-label="Add photos with your accessibility rating">+</button>`;
   return `
     <div class="business-gallery">
       <div class="business-photo business-photo-main${photos.length ? "" : " business-photo-placeholder"}">${mainPhoto}</div>
@@ -422,28 +459,110 @@ function renderBusinessGallery(place) {
     </div>`;
 }
 
-function renderFeatureSummary(placeId) {
-  const counts = new Map(ACCESSIBILITY_FEATURES.map((feature) => [feature, 0]));
-  (getRatings()[placeId] || []).forEach((entry) => {
-    (Array.isArray(entry.features) ? entry.features : []).forEach((feature) => {
-      if (counts.has(feature)) counts.set(feature, counts.get(feature) + 1);
-    });
+function hasChecklist(entry) {
+  return [...CONDITIONAL_ACCESS_ITEMS.flatMap((item) => [item.requiredField, item.presentField]), ...DIRECT_ACCESS_ITEMS.map((item) => item.field)]
+    .some((field) => Object.prototype.hasOwnProperty.call(ACCESS_ANSWER_LABELS, entry[field]));
+}
+
+function calculateAssessment(entry) {
+  let possiblePoints = 0;
+  let earnedPoints = 0;
+  let assessedItems = 0;
+  let notWheelchairAccessible = false;
+
+  CONDITIONAL_ACCESS_ITEMS.forEach((item) => {
+    const requirement = entry[item.requiredField];
+    if (requirement === "no") {
+      assessedItems += 1;
+      return;
+    }
+    if (requirement !== "yes") return;
+    const present = entry[item.presentField];
+    if (present !== "yes" && present !== "no") return;
+    assessedItems += 1;
+    possiblePoints += item.weight;
+    if (present === "yes") earnedPoints += item.weight;
+    else notWheelchairAccessible = true;
   });
-  const reported = [...counts.entries()].filter(([, count]) => count > 0);
-  return reported.length
-    ? `<div class="feature-chips">${reported.map(([feature, count]) => `<span class="feature-chip">${safeText(feature)}<small>${count}</small></span>`).join("")}</div>`
-    : `<p class="feature-empty">No accessibility features reported yet.</p>`;
+
+  DIRECT_ACCESS_ITEMS.forEach((item) => {
+    const answer = entry[item.field];
+    if (answer !== "yes" && answer !== "no") return;
+    assessedItems += 1;
+    possiblePoints += item.weight;
+    if (answer === "yes") earnedPoints += item.weight;
+  });
+
+  return {
+    score: possiblePoints ? Math.round((earnedPoints / possiblePoints) * 100) : null,
+    assessedItems,
+    notWheelchairAccessible,
+  };
+}
+
+function renderAssessmentResponses(entry) {
+  const responses = [
+    ["Ramp needed", entry.ramp_required],
+    ...(entry.ramp_required === "yes" ? [["Ramp present", entry.ramp_present]] : []),
+    ["Disabled parking", entry.disabled_parking],
+    ["Accessible restroom stalls", entry.accessible_restroom_stalls],
+    ["Elevator needed", entry.elevator_required],
+    ...(entry.elevator_required === "yes" ? [["Elevator present", entry.elevator_present]] : []),
+    ["Wide aisles", entry.wide_aisles],
+    ["Areas to sit and rest", entry.rest_areas],
+    ["Automatic doors", entry.automatic_doors],
+  ];
+  return `<ul class="assessment-response-list">${responses.map(([label, answer]) => `<li><strong>${safeText(label)}:</strong> ${safeText(ACCESS_ANSWER_LABELS[answer] || "Not answered")}</li>`).join("")}</ul>`;
+}
+
+function renderChecklistSummary(placeId) {
+  const entries = (getRatings()[placeId] || []).filter(hasChecklist);
+  if (!entries.length) return `<p class="feature-empty">No accessibility checklist results yet.</p>`;
+
+  const rows = [
+    { label: "Ramp needed", field: "ramp_required" },
+    { label: "Ramp present when needed", field: "ramp_present", filter: (entry) => entry.ramp_required === "yes" },
+    { label: "Disabled parking", field: "disabled_parking" },
+    { label: "Accessible restroom stalls", field: "accessible_restroom_stalls" },
+    { label: "Elevator needed", field: "elevator_required" },
+    { label: "Elevator present when needed", field: "elevator_present", filter: (entry) => entry.elevator_required === "yes" },
+    { label: "Wide aisles", field: "wide_aisles" },
+    { label: "Areas to sit and rest", field: "rest_areas" },
+    { label: "Automatic doors", field: "automatic_doors" },
+  ];
+  const summaries = rows.map((row) => {
+    const counts = { yes: 0, no: 0, not_sure: 0 };
+    entries.filter(row.filter || (() => true)).forEach((entry) => {
+      if (Object.prototype.hasOwnProperty.call(counts, entry[row.field])) counts[entry[row.field]] += 1;
+    });
+    const report = [
+      counts.yes ? `Yes ${counts.yes}` : "",
+      counts.no ? `No ${counts.no}` : "",
+      counts.not_sure ? `Not sure ${counts.not_sure}` : "",
+    ].filter(Boolean).join(" · ");
+    return report ? `<div class="assessment-summary-item"><strong>${safeText(row.label)}</strong><span>${report}</span></div>` : "";
+  }).filter(Boolean);
+
+  return summaries.length
+    ? `<div class="assessment-summary">${summaries.join("")}</div>`
+    : `<p class="feature-empty">No accessibility checklist results yet.</p>`;
 }
 
 function renderRatingRows(placeId) {
-  const entries = [...(getRatings()[placeId] || [])].reverse();
+  const entries = [...(getRatings()[placeId] || [])].filter(hasChecklist).reverse();
   return entries.length
-    ? entries.map((entry) => `
-      <article class="business-review">
-        <div class="business-review-heading"><span aria-hidden="true">★</span><strong>${Number(entry.rating)}/5</strong><span>User</span></div>
-        <p>${entry.note ? safeText(entry.note) : "No written note was added."}</p>
-      </article>`).join("")
-    : `<p class="feature-empty">No ratings yet. Your perspective can help someone plan.</p>`;
+    ? entries.map((entry) => {
+      const assessment = calculateAssessment(entry);
+      return `
+        <article class="business-review">
+          <div class="business-review-heading"><strong>${assessment.score === null ? "Assessment in progress" : `Access score ${assessment.score}/100`}</strong><span>Community report</span></div>
+          <small class="assessment-coverage">${assessment.assessedItems} of 7 checklist areas assessed</small>
+          ${assessment.notWheelchairAccessible ? `<p class="access-warning"><strong>Not wheelchair accessible.</strong> A required ramp or elevator was reported missing.</p>` : ""}
+          ${renderAssessmentResponses(entry)}
+          <p>${entry.note ? safeText(entry.note) : "No written note was added."}</p>
+        </article>`;
+    }).join("")
+    : `<p class="feature-empty">No checklist ratings yet. Your responses can help someone plan.</p>`;
 }
 
 function reportsForPlace(place) {
@@ -514,10 +633,34 @@ function accessClass(status) {
 }
 
 function ratingsSummary(placeId) {
-  const entries = getRatings()[placeId] || [];
-  if (!entries.length) return { count: 0, average: 0 };
-  const average = entries.reduce((sum, entry) => sum + Number(entry.rating), 0) / entries.length;
-  return { count: entries.length, average };
+  const entries = (getRatings()[placeId] || []).filter(hasChecklist);
+  const scoredEntries = entries
+    .map((entry) => calculateAssessment(entry))
+    .filter((assessment) => assessment.score !== null);
+  const average = scoredEntries.length
+    ? scoredEntries.reduce((sum, assessment) => sum + assessment.score, 0) / scoredEntries.length
+    : 0;
+  return {
+    count: scoredEntries.length,
+    assessmentCount: entries.length,
+    average,
+    notWheelchairAccessible: entries.some((entry) => calculateAssessment(entry).notWheelchairAccessible),
+  };
+}
+
+function renderAssessmentQuestion(name, question, conditional = false) {
+  const required = conditional ? "" : " required";
+  return `
+    <fieldset class="assessment-question">
+      <legend>${safeText(question)}</legend>
+      <div class="assessment-options">
+        ${Object.entries(ACCESS_ANSWER_LABELS).map(([value, label]) => `
+          <label class="assessment-option">
+            <input type="radio" name="${name}" value="${value}"${required}>
+            <span>${label}</span>
+          </label>`).join("")}
+      </div>
+    </fieldset>`;
 }
 
 function distanceFromUser(place) {
@@ -598,11 +741,11 @@ function isInFilter(place, filter) {
   return true;
 }
 
-function getFilteredPlaces() {
-  const query = normalizeSearchText(state.query);
+function getFilteredPlaces({ query = "", filter = "all" } = {}) {
+  const normalizedQuery = normalizeSearchText(query);
   return state.places.filter((place) => {
     const searchable = normalizeSearchText(`${place.name} ${place.category} ${place.address} ${place.city}`);
-    return (!query || searchable.includes(query)) && isInFilter(place, state.filter);
+    return (!normalizedQuery || searchable.includes(normalizedQuery)) && isInFilter(place, filter);
   });
 }
 
@@ -637,10 +780,13 @@ function renderPlaceCard(place, index) {
   const favorite = favorites.includes(place.id);
   const thumbnail = getCommunityPhotoUrls(place.id)[0] || CARD_IMAGE_FALLBACK;
   const ratingLabel = rating.count
-    ? `<span class="rating-mini"><span class="star" aria-hidden="true">★</span>${rating.average.toFixed(1)} <span class="note-count">(${rating.count})</span></span>`
-    : `<span class="rating-mini muted-rating">No ratings yet</span>`;
+    ? `<span class="rating-mini">Access ${Math.round(rating.average)}/100</span>`
+    : `<span class="rating-mini muted-rating">${rating.assessmentCount ? "Assessment in progress" : "No access ratings yet"}</span>`;
   const address = place.address || `${place.city || "Omaha area"} · Address not listed`;
   const distance = formatDistanceFromUser(place);
+  const accessWarning = rating.notWheelchairAccessible
+    ? `<span class="place-access-warning">Not wheelchair accessible</span>`
+    : "";
   return `
     <article class="place-card" tabindex="0" role="button" aria-label="View ${safeText(place.name)} details" data-place-id="${safeText(place.id)}">
       <div class="place-art tone-${index % 6} has-photo">
@@ -651,29 +797,50 @@ function renderPlaceCard(place, index) {
       <div class="place-info">
         <div class="place-title-row"><h3 title="${safeText(place.name)}">${safeText(place.name)}</h3>${ratingLabel}</div>
         <p class="place-address">${safeText(address)}</p>
-        <div class="place-meta"><span class="note-count">${rating.count ? (supabaseClient ? "Community ratings" : "Saved on this device") : "Add your perspective"}</span>${distance ? `<span class="place-distance">${distance} away</span>` : ""}</div>
+        <div class="place-meta"><span class="note-count">${rating.count ? `${rating.count} community ${rating.count === 1 ? "assessment" : "assessments"}` : "Add your perspective"}</span>${distance ? `<span class="place-distance">${distance} away</span>` : ""}${accessWarning}</div>
       </div>
     </article>`;
 }
 
 function renderPlaces() {
-  const places = prioritizePlaces(getFilteredPlaces());
-  elements.grid.classList.toggle("search-results", Boolean(state.query));
-  const displayPlaces = (state.query || state.filter !== "all" ? places : places.slice(0, 9));
-  if (!displayPlaces.length) {
-    elements.grid.innerHTML = `<div class="empty-state"><strong>No places found just yet</strong><p>Try a different search or clear your filters.</p><button class="text-button clear-filters">Clear search and filters <span aria-hidden="true">→</span></button></div>`;
+  const explorePlaces = prioritizePlaces(getFilteredPlaces({ filter: state.filter }));
+  const searchQuery = state.query.trim();
+  const hasSearchQuery = Boolean(normalizeSearchText(searchQuery));
+  const searchPlaces = hasSearchQuery
+    ? prioritizePlaces(getFilteredPlaces({ query: searchQuery }))
+    : [];
+
+  if (!explorePlaces.length) {
+    elements.exploreGrid.innerHTML = `<div class="empty-state"><strong>No places match this filter</strong><p>Choose another category or show everything.</p><button class="text-button clear-filters">Clear filters <span aria-hidden="true">→</span></button></div>`;
   } else {
-    elements.grid.innerHTML = displayPlaces.slice(0, 30).map(renderPlaceCard).join("");
+    elements.exploreGrid.innerHTML = explorePlaces.map(renderPlaceCard).join("");
   }
-  if (state.query) {
-    elements.resultsTitle.textContent = `${places.length} ${places.length === 1 ? "place" : "places"} for “${state.query}”`;
-    elements.resultsSubtitle.textContent = "Directory listings are not a guarantee of current access.";
-  } else if (state.filter !== "all") {
-    elements.resultsTitle.textContent = state.filter === "known" ? "Places with listed access information" : `${filterTitle(state.filter)} around Omaha`;
-    elements.resultsSubtitle.textContent = `${places.length} directory ${places.length === 1 ? "listing" : "listings"} match this filter.`;
+
+  if (hasSearchQuery && searchPlaces.length) {
+    elements.searchGrid.classList.add("search-results");
+    elements.searchGrid.innerHTML = searchPlaces.map(renderPlaceCard).join("");
+    elements.searchResultsTitle.textContent = `${searchPlaces.length} ${searchPlaces.length === 1 ? "place" : "places"} for “${searchQuery}”`;
+    elements.searchResultsSubtitle.textContent = "Directory listings are not a guarantee of current access.";
+  } else if (hasSearchQuery) {
+    elements.searchGrid.classList.remove("search-results");
+    elements.searchGrid.innerHTML = `<div class="empty-state"><strong>No places found for “${safeText(searchQuery)}”</strong><p>Try a different search term.</p><button class="text-button clear-search">Clear search <span aria-hidden="true">→</span></button></div>`;
+    elements.searchResultsTitle.textContent = "No matching places";
+    elements.searchResultsSubtitle.textContent = "Try another business, address, category, or neighborhood.";
   } else {
-    elements.resultsTitle.textContent = "Places to get you started";
-    elements.resultsSubtitle.textContent = "Local listings with room for your perspective.";
+    elements.searchGrid.classList.remove("search-results");
+    elements.searchGrid.innerHTML = `<div class="empty-state"><strong>Search to see matching businesses</strong><p>Enter a business, address, category, or neighborhood above.</p></div>`;
+    elements.searchResultsTitle.textContent = "Search results";
+    elements.searchResultsSubtitle.textContent = "Results appear after you search.";
+  }
+
+  if (state.filter !== "all") {
+    elements.exploreResultsTitle.textContent = state.filter === "known"
+      ? "Places with listed access information"
+      : `${filterTitle(state.filter)} around Omaha`;
+    elements.exploreResultsSubtitle.textContent = `${explorePlaces.length} directory ${explorePlaces.length === 1 ? "listing" : "listings"} match this filter.`;
+  } else {
+    elements.exploreResultsTitle.textContent = "All Omaha businesses";
+    elements.exploreResultsSubtitle.textContent = `${explorePlaces.length} directory ${explorePlaces.length === 1 ? "business" : "businesses"} to explore.`;
   }
 }
 
@@ -798,17 +965,15 @@ function openPlace(placeId) {
   const place = state.places.find((item) => item.id === placeId);
   if (!place) return;
   state.activePlaceId = placeId;
-  state.selectedRating = 0;
   const summary = ratingsSummary(placeId);
   const placeDistance = formatDistanceFromUser(place);
   const distanceDescription = placeDistance ? `<p class="business-distance">${placeDistance} from you</p>` : "";
   const overallRating = summary.count
-    ? `<div class="business-overall-rating"><span class="business-rating-stars" role="img" aria-label="${summary.average.toFixed(1)} out of 5 stars">${Array.from({ length: 5 }, (_, index) => {
-      const score = summary.average - index;
-      const fill = score >= 1 ? "filled" : score >= 0.5 ? "half" : "empty";
-      return `<span class="business-rating-star ${fill}" aria-hidden="true">${fill === "empty" ? "☆" : "★"}</span>`;
-    }).join("")}</span><strong>${summary.average.toFixed(1)}</strong><small>(${summary.count} ${summary.count === 1 ? "rating" : "ratings"})</small></div>`
-    : `<p class="feature-empty">No ratings yet.</p>`;
+    ? `<div class="business-overall-rating"><strong>Access score: ${Math.round(summary.average)}/100</strong><small>Average of ${summary.count} scored ${summary.count === 1 ? "assessment" : "assessments"}</small></div>`
+    : `<p class="feature-empty">${summary.assessmentCount ? "Checklist responses received; more yes/no answers are needed to calculate a score." : "No accessibility checklist ratings yet."}</p>`;
+  const accessWarning = summary.notWheelchairAccessible
+    ? `<div class="access-warning" role="status"><strong>Not wheelchair accessible.</strong><p>A community checklist reports that a required ramp or elevator is missing. Confirm current access with the business.</p></div>`
+    : "";
   const description = place.description ? `<p class="business-description">${safeText(place.description)}</p>` : "";
   elements.detailContent.innerHTML = `
     <div class="business-detail">
@@ -821,27 +986,35 @@ function openPlace(placeId) {
           <p class="detail-address">${safeText(place.address || place.city || "Omaha area")} ${place.phone ? `· ${safeText(place.phone)}` : ""}</p>
           ${distanceDescription}
           ${overallRating}
+          ${accessWarning}
           ${description}
           ${renderPlaceReports(place)}
-          <h3 class="business-section-title">Accessibility features</h3>
-          ${renderFeatureSummary(placeId)}
-          <p class="feature-disclaimer">Features are community-reported and haven’t been independently verified.</p>
+          <h3 class="business-section-title">Accessibility checklist results</h3>
+          ${renderChecklistSummary(placeId)}
+          <p class="feature-disclaimer">Checklist answers are community-reported and haven’t been independently verified.</p>
           <button class="text-button listing-issue-open" type="button">Report a listing issue <span aria-hidden="true">→</span></button>
         </section>
         <section class="business-ratings" aria-labelledby="business-ratings-title">
-          <h3 class="business-section-title" id="business-ratings-title">Ratings</h3>
+          <h3 class="business-section-title" id="business-ratings-title">Accessibility ratings</h3>
           <div class="business-review-list">${renderRatingRows(placeId)}</div>
-          <button class="primary-button rate-business-open" type="button" aria-controls="review-form" aria-expanded="false">Rate this business <span aria-hidden="true">→</span></button>
+          <button class="primary-button rate-business-open" type="button" aria-controls="review-form" aria-expanded="false">Add an accessibility rating <span aria-hidden="true">→</span></button>
           <form class="review-form" id="review-form" hidden>
-            <h3>Rate this business</h3>
-            <label id="rating-label">Your rating <span class="required">*</span></label>
-            <div class="star-picker" role="group" aria-labelledby="rating-label">
-              ${[1, 2, 3, 4, 5].map((rating) => `<button type="button" class="rating-star-button" data-rating="${rating}" aria-label="${rating} ${rating === 1 ? "star" : "stars"}" aria-pressed="false">★</button>`).join("")}
+            <h3>Share an accessibility rating</h3>
+            <p class="assessment-help">Your answers calculate a score out of 100. Weights: ramp and elevator 25 each, automatic doors 20, parking, restroom stalls, and wide aisles 10 each, and rest areas 5. The score is normalized across applicable yes/no answers; “Not sure” is excluded, and ramps/elevators count only when needed.</p>
+            ${renderAssessmentQuestion("ramp_required", "Does this place need a wheelchair ramp?")}
+            <div class="conditional-question" data-conditional-for="ramp_required" hidden>
+              ${renderAssessmentQuestion("ramp_present", "If yes, does it have a wheelchair ramp?", true)}
             </div>
-            <label id="review-features-label">Accessibility features you noticed <span class="optional">(optional)</span></label>
-            <div class="feature-picker" role="group" aria-labelledby="review-features-label">
-              ${ACCESSIBILITY_FEATURES.map((feature) => `<label class="feature-option"><input type="checkbox" name="features" value="${safeText(feature)}"><span>${safeText(feature)}</span></label>`).join("")}
+            ${renderAssessmentQuestion("disabled_parking", "Is there disabled parking?")}
+            ${renderAssessmentQuestion("accessible_restroom_stalls", "Are there wheelchair-accessible restroom stalls?")}
+            ${renderAssessmentQuestion("elevator_required", "Does this place need an elevator?")}
+            <div class="conditional-question" data-conditional-for="elevator_required" hidden>
+              ${renderAssessmentQuestion("elevator_present", "If yes, does it have an elevator?", true)}
             </div>
+            ${renderAssessmentQuestion("wide_aisles", "Are the aisles wide enough for a wheelchair?")}
+            ${renderAssessmentQuestion("rest_areas", "Are there areas to sit and rest?")}
+            ${renderAssessmentQuestion("automatic_doors", "Are there automatic doors?")}
+            <p class="access-warning assessment-live-warning" role="alert" hidden>Not wheelchair accessible: a required ramp or elevator is missing.</p>
             <label for="review-note">Access note <span class="optional">(optional)</span></label>
             <textarea id="review-note" name="note" rows="2" maxlength="240" placeholder="Share a helpful detail about your visit…"></textarea>
             <div class="photo-upload">
@@ -849,7 +1022,7 @@ function openPlace(placeId) {
               <input id="review-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
               <span class="upload-help">Up to 3 public photos, 5 MB each. JPG, PNG, or WebP.</span>
             </div>
-            <button class="primary-button review-submit" type="submit">Save my rating <span aria-hidden="true">→</span></button>
+            <button class="primary-button review-submit" type="submit">Save accessibility rating <span aria-hidden="true">→</span></button>
           </form>
         </section>
       </div>
@@ -857,37 +1030,41 @@ function openPlace(placeId) {
   showAppDialog(elements.detailDialog);
 }
 
-async function addRating(placeId, rating, note, files, features) {
-  if (supabaseClient && (files.length || features.length) && state.ratingExtrasAvailable !== true) {
-    showToast(state.ratingExtrasAvailable === false
-      ? "Run the updated Supabase schema before adding photos or accessibility features."
-      : "Could not verify the photo schema. Reload the page and try again.");
+async function addRating(placeId, assessment, note, files) {
+  if (supabaseClient && state.ratingSchemaAvailable !== true) {
+    showToast(state.ratingSchemaAvailable === false
+      ? "Run the updated Supabase schema before saving accessibility ratings."
+      : "Could not verify the rating schema. Reload the page and try again.");
     return;
   }
   if (!validatePhotoFiles(files)) return;
   const photoPaths = await uploadCommunityPhotos(files, "ratings");
   if (!photoPaths) return;
-  const entry = { rating, note, photo_paths: photoPaths, features, date: new Date().toISOString() };
+  const entry = {
+    rating: null,
+    note,
+    photo_paths: photoPaths,
+    ...assessment,
+    date: new Date().toISOString(),
+  };
 
   if (supabaseClient) {
     const ratingData = {
       place_id: placeId,
-      rating,
+      rating: null,
       note,
+      photo_paths: photoPaths,
+      ...assessment,
     };
-    if (state.ratingExtrasAvailable) {
-      ratingData.photo_paths = photoPaths;
-      ratingData.features = features;
-    }
     const { error } = await supabaseClient.from("ratings").insert(ratingData);
     if (error) {
-      console.error("Could not save rating to Supabase.", error);
-      showToast("Your rating could not be saved. Please try again.");
+      console.error("Could not save accessibility rating to Supabase.", error);
+      showToast("Your accessibility rating could not be saved. Please try again.");
       return;
     }
   } else {
     if (hasSupabaseConfig) {
-      showToast("Supabase is not ready, so your rating was not saved.");
+      showToast("Supabase is not ready, so your accessibility rating was not saved.");
       return;
     }
     const ratings = { ...getRatings() };
@@ -899,7 +1076,7 @@ async function addRating(placeId, rating, note, files, features) {
   if (supabaseClient) state.ratings[placeId] = [...(state.ratings[placeId] || []), entry];
   renderPlaces();
   openPlace(placeId);
-  showToast(supabaseClient ? "Thanks for sharing with the community." : "Thanks! This rating is saved on this device.");
+  showToast(supabaseClient ? "Thanks for sharing your accessibility rating." : "Thanks! This rating is saved on this device.");
 }
 
 async function addReport(formData) {
@@ -1156,7 +1333,7 @@ menu.panel.addEventListener("keydown", (event) => {
 });
 
 function switchView(view) {
-  if (!["explore", "map"].includes(view)) return;
+  if (!["explore", "search", "map"].includes(view)) return;
   closeMenu();
   state.activeView = view;
   document.querySelectorAll(".view-panel").forEach((panel) => {
@@ -1173,7 +1350,8 @@ function switchView(view) {
     }
   });
   document.querySelector("#topbar-context").textContent = ({
-    explore: "Find your next stop",
+    explore: "Explore AccessAble Way",
+    search: "Find your next stop",
     map: "Community access map",
   })[view];
   if (view === "map") {
@@ -1260,16 +1438,6 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-  const ratingButton = event.target.closest("[data-rating]");
-  if (ratingButton) {
-    state.selectedRating = Number(ratingButton.dataset.rating);
-    document.querySelectorAll(".star-picker [data-rating]").forEach((button) => {
-      const selected = Number(button.dataset.rating) <= state.selectedRating;
-      button.classList.toggle("active", selected);
-      button.setAttribute("aria-pressed", String(Number(button.dataset.rating) === state.selectedRating));
-    });
-    return;
-  }
   const reportButton = event.target.closest(".report-open");
   if (reportButton) {
     openRoadblockReport();
@@ -1295,14 +1463,18 @@ document.addEventListener("click", (event) => {
   const closeButton = event.target.closest("[data-close-dialog]");
   if (closeButton) closeButton.closest("dialog").close();
   if (event.target.closest(".clear-filters")) {
-    state.query = "";
     state.filter = "all";
-    elements.search.value = "";
     document.querySelectorAll(".filter-chip").forEach((button) => {
       const selected = button.dataset.filter === "all";
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-pressed", String(selected));
     });
+    renderPlaces();
+    return;
+  }
+  if (event.target.closest(".clear-search")) {
+    state.query = "";
+    elements.search.value = "";
     renderPlaces();
   }
 });
@@ -1341,7 +1513,8 @@ elements.search.addEventListener("input", () => {
   state.query = elements.search.value;
   renderPlaces();
 });
-document.querySelector("#search-button").addEventListener("click", () => {
+elements.searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
   state.query = elements.search.value;
   renderPlaces();
   elements.search.focus();
@@ -1400,8 +1573,33 @@ elements.listingIssueForm.addEventListener("submit", (event) => {
     });
 });
 elements.detailContent.addEventListener("change", (event) => {
-  const checkbox = event.target.closest(".feature-option input[type='checkbox']");
-  if (checkbox) checkbox.closest(".feature-option").classList.toggle("selected", checkbox.checked);
+  const radio = event.target;
+  if (!(radio instanceof HTMLInputElement) || radio.type !== "radio") return;
+  const optionGroup = radio.closest(".assessment-options");
+  optionGroup?.querySelectorAll(".assessment-option").forEach((option) => {
+    option.classList.toggle("selected", option.querySelector("input")?.checked === true);
+  });
+
+  if (["ramp_required", "elevator_required"].includes(radio.name)) {
+    const form = radio.closest(".review-form");
+    const conditional = form.querySelector(`[data-conditional-for="${radio.name}"]`);
+    const shouldAsk = radio.value === "yes";
+    conditional.hidden = !shouldAsk;
+    conditional.querySelectorAll("input[type='radio']").forEach((input) => {
+      input.required = shouldAsk;
+      if (!shouldAsk) {
+        input.checked = false;
+        input.closest(".assessment-option").classList.remove("selected");
+      }
+    });
+  }
+
+  const form = radio.closest(".review-form");
+  const rampMissing = form.querySelector("[name='ramp_required']:checked")?.value === "yes"
+    && form.querySelector("[name='ramp_present']:checked")?.value === "no";
+  const elevatorMissing = form.querySelector("[name='elevator_required']:checked")?.value === "yes"
+    && form.querySelector("[name='elevator_present']:checked")?.value === "no";
+  form.querySelector(".assessment-live-warning").hidden = !rampMissing && !elevatorMissing;
 });
 elements.detailContent.addEventListener("click", (event) => {
   const button = event.target.closest(".rate-business-open");
@@ -1410,28 +1608,49 @@ elements.detailContent.addEventListener("click", (event) => {
   if (!form) return;
   form.hidden = !form.hidden;
   button.setAttribute("aria-expanded", String(!form.hidden));
-  button.firstChild.textContent = form.hidden ? "Rate this business " : "Hide rating form ";
-  if (!form.hidden) form.querySelector(".star-picker button")?.focus();
+  button.firstChild.textContent = form.hidden ? "Add an accessibility rating " : "Hide rating form ";
+  if (!form.hidden) form.querySelector(".assessment-question input")?.focus();
 });
 elements.detailContent.addEventListener("submit", (event) => {
   if (event.target.id !== "review-form") return;
   event.preventDefault();
-  if (!state.selectedRating) {
-    showToast("Choose a star rating before saving.");
+  const formData = new FormData(event.target);
+  const getAnswer = (name) => {
+    const answer = formData.get(name);
+    return typeof answer === "string" && Object.prototype.hasOwnProperty.call(ACCESS_ANSWER_LABELS, answer)
+      ? answer
+      : null;
+  };
+  const rampRequired = getAnswer("ramp_required");
+  const elevatorRequired = getAnswer("elevator_required");
+  const assessment = {
+    ramp_required: rampRequired,
+    ramp_present: rampRequired === "yes" ? getAnswer("ramp_present") : null,
+    disabled_parking: getAnswer("disabled_parking"),
+    accessible_restroom_stalls: getAnswer("accessible_restroom_stalls"),
+    elevator_required: elevatorRequired,
+    elevator_present: elevatorRequired === "yes" ? getAnswer("elevator_present") : null,
+    wide_aisles: getAnswer("wide_aisles"),
+    rest_areas: getAnswer("rest_areas"),
+    automatic_doors: getAnswer("automatic_doors"),
+  };
+  const isValid = ["ramp_required", "disabled_parking", "accessible_restroom_stalls", "elevator_required", "wide_aisles", "rest_areas", "automatic_doors"]
+    .every((field) => assessment[field] !== null)
+    && (rampRequired !== "yes" || assessment.ramp_present !== null)
+    && (elevatorRequired !== "yes" || assessment.elevator_present !== null);
+  if (!isValid) {
+    showToast("Please answer each checklist question, or choose Not sure.");
     return;
   }
-  const formData = new FormData(event.target);
   const note = formData.get("note");
   const files = getPhotoFiles(formData);
-  const features = formData.getAll("features")
-    .filter((feature) => typeof feature === "string" && ACCESSIBILITY_FEATURES.includes(feature));
   if (!validatePhotoFiles(files)) return;
   const submitButton = event.target.querySelector("[type='submit']");
   submitButton.disabled = true;
-  addRating(state.activePlaceId, state.selectedRating, String(note || "").trim(), files, features)
+  addRating(state.activePlaceId, assessment, String(note || "").trim(), files)
     .catch((error) => {
-      console.error("Could not submit rating.", error);
-      showToast("Your rating could not be saved. Please try again.");
+      console.error("Could not submit accessibility rating.", error);
+      showToast("Your accessibility rating could not be saved. Please try again.");
     })
     .finally(() => {
       if (submitButton.isConnected) submitButton.disabled = false;
@@ -1453,5 +1672,5 @@ renderMap();
 Promise.all([loadPlaces(), loadRatings(), loadReports()]).then(() => {
   renderPlaces();
   renderMap();
-  if (!hasSupabaseConfig) showToast("Ratings are saved only on this device until Supabase is configured.");
+  if (!hasSupabaseConfig) showToast("Accessibility ratings are saved only on this device until Supabase is configured.");
 });

@@ -1,7 +1,7 @@
 create table if not exists public.ratings (
   id uuid primary key default gen_random_uuid(),
   place_id text not null,
-  rating smallint not null check (rating between 1 and 5),
+  rating smallint check (rating between 1 and 5),
   note text not null default '' check (char_length(note) <= 240),
   photo_paths text[] not null default '{}' check (cardinality(photo_paths) <= 3),
   features text[] not null default '{}' check (
@@ -17,8 +17,20 @@ create table if not exists public.ratings (
       'Wheelchair seating'
     ]
   ),
+  ramp_required text check (ramp_required in ('yes', 'no', 'not_sure')),
+  ramp_present text check (ramp_present in ('yes', 'no', 'not_sure')),
+  disabled_parking text check (disabled_parking in ('yes', 'no', 'not_sure')),
+  accessible_restroom_stalls text check (accessible_restroom_stalls in ('yes', 'no', 'not_sure')),
+  elevator_required text check (elevator_required in ('yes', 'no', 'not_sure')),
+  elevator_present text check (elevator_present in ('yes', 'no', 'not_sure')),
+  wide_aisles text check (wide_aisles in ('yes', 'no', 'not_sure')),
+  rest_areas text check (rest_areas in ('yes', 'no', 'not_sure')),
+  automatic_doors text check (automatic_doors in ('yes', 'no', 'not_sure')),
   created_at timestamptz not null default now()
 );
+
+alter table public.ratings
+  alter column rating drop not null;
 
 alter table public.ratings
   add column if not exists photo_paths text[] not null default '{}' check (cardinality(photo_paths) <= 3);
@@ -38,6 +50,46 @@ alter table public.ratings
     ]
   );
 
+alter table public.ratings
+  add column if not exists ramp_required text check (ramp_required in ('yes', 'no', 'not_sure')),
+  add column if not exists ramp_present text check (ramp_present in ('yes', 'no', 'not_sure')),
+  add column if not exists disabled_parking text check (disabled_parking in ('yes', 'no', 'not_sure')),
+  add column if not exists accessible_restroom_stalls text check (accessible_restroom_stalls in ('yes', 'no', 'not_sure')),
+  add column if not exists elevator_required text check (elevator_required in ('yes', 'no', 'not_sure')),
+  add column if not exists elevator_present text check (elevator_present in ('yes', 'no', 'not_sure')),
+  add column if not exists wide_aisles text check (wide_aisles in ('yes', 'no', 'not_sure')),
+  add column if not exists rest_areas text check (rest_areas in ('yes', 'no', 'not_sure')),
+  add column if not exists automatic_doors text check (automatic_doors in ('yes', 'no', 'not_sure'));
+
+-- Remove legacy star-only ratings while preserving checklist submissions.
+delete from public.ratings
+where rating is not null
+  and ramp_required is null
+  and ramp_present is null
+  and disabled_parking is null
+  and accessible_restroom_stalls is null
+  and elevator_required is null
+  and elevator_present is null
+  and wide_aisles is null
+  and rest_areas is null
+  and automatic_doors is null;
+
+alter table public.ratings drop constraint if exists ratings_ramp_response_consistency;
+alter table public.ratings
+  add constraint ratings_ramp_response_consistency check (
+    (ramp_required is null and ramp_present is null)
+    or (ramp_required = 'yes' and ramp_present in ('yes', 'no', 'not_sure'))
+    or (ramp_required in ('no', 'not_sure') and ramp_present is null)
+  );
+
+alter table public.ratings drop constraint if exists ratings_elevator_response_consistency;
+alter table public.ratings
+  add constraint ratings_elevator_response_consistency check (
+    (elevator_required is null and elevator_present is null)
+    or (elevator_required = 'yes' and elevator_present in ('yes', 'no', 'not_sure'))
+    or (elevator_required in ('no', 'not_sure') and elevator_present is null)
+  );
+
 alter table public.ratings enable row level security;
 
 grant select, insert on public.ratings to anon;
@@ -55,7 +107,7 @@ create policy "Anyone can submit valid ratings"
   for insert
   to anon
   with check (
-    rating between 1 and 5
+    rating is null
     and char_length(note) <= 240
     and length(btrim(place_id)) > 0
     and cardinality(photo_paths) <= 3
@@ -70,6 +122,21 @@ create policy "Anyone can submit valid ratings"
       'Wide aisles',
       'Wheelchair seating'
     ]
+    and ramp_required in ('yes', 'no', 'not_sure')
+    and (
+      (ramp_required = 'yes' and ramp_present in ('yes', 'no', 'not_sure'))
+      or (ramp_required in ('no', 'not_sure') and ramp_present is null)
+    )
+    and disabled_parking in ('yes', 'no', 'not_sure')
+    and accessible_restroom_stalls in ('yes', 'no', 'not_sure')
+    and elevator_required in ('yes', 'no', 'not_sure')
+    and (
+      (elevator_required = 'yes' and elevator_present in ('yes', 'no', 'not_sure'))
+      or (elevator_required in ('no', 'not_sure') and elevator_present is null)
+    )
+    and wide_aisles in ('yes', 'no', 'not_sure')
+    and rest_areas in ('yes', 'no', 'not_sure')
+    and automatic_doors in ('yes', 'no', 'not_sure')
   );
 
 create table if not exists public.reports (

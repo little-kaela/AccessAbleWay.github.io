@@ -69,7 +69,7 @@ osm-node-7539421885,Hy-Vee Bakery,"Omaha, NE 68106",,Omaha,NE,68106,(402) 553-26
 osm-node-5366294938,International Bakery,,,,,,,Bakery,Unknown,,,,41.206755,-95.947318
 osm-node-8604586954,Le Petit French Bakery,,,,,,,Bakery,Unknown,,,,41.265358,-96.155473
 osm-node-6536448929,Le Quartier,"5026 Underwood Avenue, Omaha, NE 68132",5026 Underwood Avenue,Omaha,NE,68132,(402) 933-3595,Bakery,Unknown,,,Tu-Fr 08:00-18:00; Sa-Su 08:00-16:00; Su closed,41.265472,-95.992387
-osm-node-9063425025,Le Quartier Bakery & Café,,,,,,,Bakery,Unknown,,https://lequartierbakingco.com/,,41.249638,-96.047257
+osm-node-9063425025,Le Quartier Bakery & Caf?,,,,,,,Bakery,Unknown,,https://lequartierbakingco.com/,,41.249638,-96.047257
 osm-node-12074278530,Lituanian Bakery & Kafe,"7427 Pacific Street, Omaha, NE 68114",7427 Pacific Street,Omaha,NE,68114,,Bakery,Unknown,,,,41.248454,-96.027626
 osm-node-14170867365,Olsen's Bake Shop,"1708 South 10th Street, Omaha, NE 68108",1708 South 10th Street,Omaha,NE,68108,,Bakery,Unknown,,,,41.24252,-95.929582
 osm-way-757087855,Orsi's Italian Bakery & Pizzeria,"621 Pacific Street, Omaha, NE 68108",621 Pacific Street,Omaha,NE,68108,(402) 345-3438,Bakery,Unknown,,https://orsibakery.com/,Tu-Th 08:30-20:00; Fr 08:30-20:30; Sa 07:30-20:00; Su 07:30-18:00; Mo closed,41.24886,-95.925104
@@ -497,7 +497,7 @@ osm-node-5030691618,Brownie Bar,,,,,,,Cafe,Unknown,,https://www.browniebaromaha.
 osm-node-13020663865,Cabin Coffee Company,"9925 South 99th Circle, Papillion, NE 68128",9925 South 99th Circle,Papillion,NE,68128,,Cafe,Unknown,,,,41.16759,-96.067377
 osm-node-9561218223,Cafe Diem,,,,,,,Cafe,Unknown,,,,41.164191,-96.061475
 osm-node-5075914782,Cafe Z,2203 South 16th Street,2203 South 16th Street,,,,(402) 342-4262,Cafe,Unknown,,,Mo-Su 07:00-23:00,41.239271,-95.937121
-osm-node-14133987874,Café Postale,,,,,,,Cafe,Unknown,,,,41.250388,-95.929832
+osm-node-14133987874,Caf? Postale,,,,,,,Cafe,Unknown,,,,41.250388,-95.929832
 osm-node-1914981857,Caribou Coffee,"17650 Wright Street, 68130",17650 Wright Street,,,68130,,Cafe,Unknown,,,,41.232832,-96.191259
 osm-node-10992518039,Caribou Coffee,,,,,,,Cafe,Unknown,,,,41.250181,-96.193892
 osm-node-11374211387,Coffee Society Cafe,,,,,,,Cafe,Unknown,,,Mo-Su 06:00-19:00,41.175718,-96.079339
@@ -510,7 +510,7 @@ osm-node-13189751691,Durham Cafe,,,,,,,Cafe,Unknown,,https://joslyn.org/visit/ea
 osm-way-416793601,Edge of the Universe,"6070 Maple Street, Omaha, NE 68104",6070 Maple Street,Omaha,NE,68104,(402) 990-6064,Cafe,Not accessible,,https://www.edgeoftheuniverseomaha.com,,41.285211,-96.007046
 osm-way-230394353,Fala's Treasures & Coffee House,"2627 North 205th Street, Elkhorn, NE 68022",2627 North 205th Street,Elkhorn,NE,68022,(402) 317-9374,Cafe,Unknown,,,,41.282977,-96.235626
 osm-node-12547387338,Felius,"5015 Dodge Street, Omaha, 68132",5015 Dodge Street,Omaha,,68132,,Cafe,Unknown,,https://felius.org/,,41.259433,-95.991209
-osm-node-11165605926,Fig. Café,"345 Riverfront Drive, Omaha, NE 68102",345 Riverfront Drive,Omaha,NE,68102,,Cafe,Unknown,,https://kiewitluminarium.org/visit/fig-cafe/,,41.261599,-95.92378
+osm-node-11165605926,Fig. Caf?,"345 Riverfront Drive, Omaha, NE 68102",345 Riverfront Drive,Omaha,NE,68102,,Cafe,Unknown,,https://kiewitluminarium.org/visit/fig-cafe/,,41.261599,-95.92378
 osm-node-8740006225,Green Beans Coffee,,,,,,,Cafe,Unknown,,,,41.191706,-96.174499
 osm-node-6997575249,Hardy Coffee,"2112 North 30th Street, Omaha",2112 North 30th Street,Omaha,,,,Cafe,Unknown,,https://www.hardycoffee.com/,,41.27894,-95.956829
 osm-node-9403039279,Hardy Coffee,,,,,,,Cafe,Unknown,,,,41.169718,-96.139399
@@ -519,7 +519,7 @@ osm-node-13375133729,Hay Jay Cafe & Coffee,,,,,,(402) 415-0652,Cafe,Unknown,,htt
 osm-node-5375487899,Himalayan Java,,,,,,,Cafe,Unknown,,,"Mo-Fr 06:30-18:00; Sa, Su 08:00-18:00",41.256786,-95.936972
 osm-node-2024131381,JB's Cafe,"2701 23rd Avenue, 51501",2701 23rd Avenue,,,51501,,Cafe,Unknown,,http://www.horseshoecouncilbluffs.com/casinos/horseshoe-council-bluffs/restaurants-dining/jbs-cafe-detail.html,,41.236766,-95.886979
 osm-node-1884661048,Karma Kaffe,"587 North 155th Plaza, 68154",587 North 155th Plaza,,,68154,,Cafe,Unknown,,,,41.265785,-96.156121
-osm-node-7889747640,Life Café,,,,,,,Cafe,Unknown,,,,41.230778,-96.180093
+osm-node-7889747640,Life Caf?,,,,,,,Cafe,Unknown,,,,41.230778,-96.180093
 osm-node-10022995205,Lola's Cafe,,,,,,(402) 850-7585,Cafe,Unknown,,https://lolasomaha.com/,,41.259796,-95.989915
 osm-node-6279370641,Myrtle & Cypress Coffeehouse,,,,,,,Cafe,Unknown,,,,41.263977,-95.961401
 osm-node-5211270822,Nicolas,,,,,,,Cafe,Unknown,,,,41.253989,-95.851546
@@ -930,7 +930,7 @@ osm-node-13271782351,Tommy's Express,,,,,,,Car Wash,Unknown,,,,41.136897,-95.958
 osm-way-685427388,Tommy's Express,,,,,,,Car Wash,Unknown,,,,41.218609,-96.11866
 osm-way-1455947555,Tommy's Express,,,,,,,Car Wash,Unknown,,,,41.206922,-96.233529
 osm-node-9528561530,Tommy's Express Car Wash,"1402 South Washington Street, Papillion, NE 68046",1402 South Washington Street,Papillion,NE,68046,(402) 205-0730,Car Wash,Unknown,,https://tommys-express.com,Mo-Su 07:00-21:00,41.139507,-96.043629
-osm-node-13551249001,Tommy’s Express Car Wash,"606 North 124th Plaza, 68154",606 North 124th Plaza,,,68154,(402) 257-0088,Car Wash,Unknown,,https://tommys-express.com/locations/ne379/,Mo-Sa 07:00-20:00; Su 09:00-18:00,41.264472,-96.107284
+osm-node-13551249001,Tommy?? Express Car Wash,"606 North 124th Plaza, 68154",606 North 124th Plaza,,,68154,(402) 257-0088,Car Wash,Unknown,,https://tommys-express.com/locations/ne379/,Mo-Sa 07:00-20:00; Su 09:00-18:00,41.264472,-96.107284
 osm-way-607764777,Tornado Wash,"14420 Echo Hills Drive, Omaha, NE 68138",14420 Echo Hills Drive,Omaha,NE,68138,,Car Wash,Unknown,,,,41.18699,-96.139503
 osm-node-366490344,U Wash It,NE,,,NE,,,Car Wash,Unknown,,,,41.204717,-96.061498
 osm-way-399612255,Yellow Car Wash,,,,,,,Car Wash,Unknown,,,24/7,41.137002,-95.958365
@@ -1480,7 +1480,7 @@ osm-way-805819203,Bolamperti Family Dentistry,"3609 South 50th Street, Omaha, NE
 osm-way-371297770,Briar Hills Dental,"16821 Blondo Street, Omaha, NE 68116",16821 Blondo Street,Omaha,NE,68116,(402) 572-4180,Dentist,Unknown,,https://www.briarhillsdental.com/,Mo 08:00-18:00; Tu-Th 08:00-17:00,41.277153,-96.179282
 osm-way-192574023,Broadway Family & Cosmetic Dentistry,"2612 West Broadway, Council Bluffs, 51501",2612 West Broadway,Council Bluffs,,51501,(712) 323-3615,Dentist,Unknown,,https://www.smilesofbroadway.com/,Mo-Fr 08:00-17:00,41.262149,-95.885323
 osm-node-366490307,Caring Dental Place,NE,,,NE,,,Dentist,Unknown,,,,41.191278,-96.025137
-osm-node-6608555404,Children’s Dental Specialties,5118 North 156th Street,5118 North 156th Street,,,,(402) 932-9263,Dentist,Unknown,,https://www.dds4kidz.com/,,41.304768,-96.158991
+osm-node-6608555404,Children?? Dental Specialties,5118 North 156th Street,5118 North 156th Street,,,,(402) 932-9263,Dentist,Unknown,,https://www.dds4kidz.com/,,41.304768,-96.158991
 osm-node-366490337,Dental Care Center,NE,,,NE,,,Dentist,Unknown,,,,41.211915,-96.038471
 osm-node-3954597825,"Diane L. Ochuba, DDS","2503 North 30th Street, Omaha, NE 68111",2503 North 30th Street,Omaha,NE,68111,(402) 455-1229,Dentist,Unknown,,http://ochubadental.com,,41.28177,-95.956216
 osm-node-366490294,Dr. Gregory Torosian,"8761 West Center Road, Omaha, NE 68124",8761 West Center Road,Omaha,NE,68124,(402) 393-5857,Dentist,Unknown,,https://www.drgregtorosian.com/,,41.233986,-96.049105
@@ -1635,7 +1635,7 @@ osm-node-12076116739,Methodist Estabrook Cancer Center,,,,,,,Doctors,Unknown,,,M
 osm-node-12076116740,Methodist Outpatient Surgery,,,,,,,Doctors,Unknown,,,Mo-Fr 08:00-17:00,41.257915,-96.041479
 osm-node-366490356,Methodist Physicians Clinic,NE,,,NE,,,Doctors,Unknown,,,,41.199004,-96.136773
 osm-node-6814573181,Methodist Physicians Clinic Hawthorne Court,"17675 Welch Plaza, Omaha, NE 68135",17675 Welch Plaza,Omaha,NE,68135,(402) 354-7610,Doctors,Unknown,,http://www.methodistphysiciansclinic.com/clinic/hawthorne-court,,41.205733,-96.191342
-osm-node-14129920102,Methodist Physician’s Clinic,"8901 West Dodge Road, 68114",8901 West Dodge Road,,,68114,(402) 354-8990,Doctors,Unknown,,,Mo-Fr 07:00-17:00,41.262541,-96.050858
+osm-node-14129920102,Methodist Physician?? Clinic,"8901 West Dodge Road, 68114",8901 West Dodge Road,,,68114,(402) 354-8990,Doctors,Unknown,,,Mo-Fr 07:00-17:00,41.262541,-96.050858
 osm-node-366490050,Mid America Ear Nose and Throat Clinic,NE,,,NE,,,Doctors,Unknown,,,,41.239074,-96.032694
 osm-node-366490014,Midwest Allergy and Asthma Clinic,NE,,,NE,,,Doctors,Unknown,,,,41.263888,-96.042517
 osm-way-180651012,Midwest Cancer Center,"17201 Wright Street, Omaha, NE 68130",17201 Wright Street,Omaha,NE,68130,,Doctors,Unknown,,,,41.231211,-96.1832
@@ -2688,7 +2688,7 @@ osm-node-12074278536,State Farm,,,,,,,Insurance,Unknown,,,,41.248353,-96.031534
 osm-node-12075873683,State Farm,,,,,,,Insurance,Unknown,,,,41.25543,-96.024326
 osm-node-13036872644,State Farm,"609 Olson Drive, Papillion, NE 68046",609 Olson Drive,Papillion,NE,68046,,Insurance,Unknown,,,,41.139329,-96.035962
 osm-way-614314673,State Farm,,,,,,,Insurance,Unknown,,,,41.205744,-96.131183
-osm-node-366489944,Stockton Insurance Agency,"1411 North 72nd Street, Omaha, 68114",1411 North 72nd Street,Omaha,,68114,(402) 551-3455,Insurance,Unknown,,https://www.team-stockton.com/,"Mo-Fr 09:00-17:30; ""By Appointment""",41.27295,-96.023535
+osm-node-366489944,Stockton Insurance Agency,"1411 North 72nd Street, Omaha, 68114",1411 North 72nd Street,Omaha,,68114,(402) 551-3455,Insurance,Unknown,,https://www.team-stockton.com/,Mo-Fr 09:00-17:30; "By Appointment",41.27295,-96.023535
 osm-node-5590763115,United Insurance Agencies & Affordable Auto Insurance,"1055 North 115th Street, Omaha, NE 68154",1055 North 115th Street,Omaha,NE,68154,(402) 492-8020,Insurance,Accessible,,https://uiagencies.com,,41.270101,-96.09276
 osm-node-9063425027,Amethyst Home,,,,,,,Interior Decoration,Unknown,,https://www.amethysthome.com/,,41.249636,-96.047491
 osm-node-12141364593,Integrated Windows,"12434 Southport Parkway, La Vista, NE 68128",12434 Southport Parkway,La Vista,NE,68128,,Interior Decoration,Unknown,,,,41.180285,-96.10765
@@ -2753,7 +2753,7 @@ osm-node-2033363064,Timothy Preschool,"3112 West Broadway, 51501",3112 West Broa
 osm-node-6659456092,Tulip,,,,,,,Kindergarten,Unknown,,,,41.160493,-95.947246
 osm-way-166079112,Westside Early Childhood Center,"1414 Robertson Drive, 68114",1414 Robertson Drive,,,68114,,Kindergarten,Unknown,,,,41.27234,-96.038576
 osm-way-181694508,Concession Stand,,,,,,,Kiosk,Unknown,,,,41.203214,-96.192903
-osm-node-7162225989,Trường Giáo Lý và Việt ngữ Thánh Đaminh Saviô,,,,,,,Language School,Unknown,,https://omahafatima.com/category/school/,,41.252609,-95.952628
+osm-node-7162225989,Tr???g Gi?o L? v? Vi?? ng??Th?nh ?aminh Savi?,,,,,,,Language School,Unknown,,https://omahafatima.com/category/school/,,41.252609,-95.952628
 osm-node-1914981853,Armstrong Cleaners & Laundry,"17650 Wright Street, 68130",17650 Wright Street,,,68130,,Laundry,Unknown,,,,41.23281,-96.191753
 osm-node-7841620890,Bellevue Maytag Laundry,"11806 South 25th Street, Bellevue, NE 68123",11806 South 25th Street,Bellevue,NE,68123,(402) 490-9427,Laundry,Unknown,,,Mo-Su 05:00-24:00,41.132038,-95.948045
 osm-node-1889068600,Camelot Cleaners,"655 North 132nd Street, 68154",655 North 132nd Street,,,68154,,Laundry,Unknown,,,,41.265092,-96.11912
@@ -2943,7 +2943,7 @@ osm-node-357794122,Oak Grove Manor,,,,,,,Nursing Home,Unknown,,,,41.309788,-95.9
 osm-node-357793656,Omaha Nursing and Rehabilitation Center,"4825 South 49th Street, Omaha, 68117",4825 South 49th Street,Omaha,,68117,(402) 733-7200,Nursing Home,Unknown,,https://omahanursingandrehab.com/,,41.210471,-95.987976
 osm-node-357792006,Papillion Manor,"610 South Polk Street, Papillion, 68046",610 South Polk Street,Papillion,,68046,(402) 339-7700,Nursing Home,Unknown,,https://www.papillionmanor.com/,,41.15137,-96.050377
 osm-node-4458671047,Saint Joseph Tower,"2205 South 10th Street, Omaha, 68108",2205 South 10th Street,Omaha,,68108,(402) 952-5000,Nursing Home,Unknown,,http://stjosephtower.com/,,41.239079,-95.928521
-osm-node-357793639,Saint Joseph Villa – Nursing and Rehab Center,"2305 South 10th Street, Omaha, 68108",2305 South 10th Street,Omaha,,68108,(402) 345-5683,Nursing Home,Unknown,,https://www.delmargardens.com/facilities/st-joseph-villa-nursing/,,41.23768,-95.928813
+osm-node-357793639,Saint Joseph Villa ??Nursing and Rehab Center,"2305 South 10th Street, Omaha, 68108",2305 South 10th Street,Omaha,,68108,(402) 345-5683,Nursing Home,Unknown,,https://www.delmargardens.com/facilities/st-joseph-villa-nursing/,,41.23768,-95.928813
 osm-node-357791999,Welcov Assisted Living at Papillion,"801 North Adams Street, Papillion, 68046",801 North Adams Street,Papillion,,68046,(402) 339-1775,Nursing Home,Unknown,,https://www.welcov.com/find-a-location/welcov-assisted-living-papillion/,,41.167407,-96.044885
 osm-node-11846496785,Daily Fix,"4102 Twin Creek Drive, Bellevue, NE 68123",4102 Twin Creek Drive,Bellevue,NE,68123,,Nutrition Supplements,Unknown,,,,41.141484,-95.974361
 osm-node-5560694719,GNC,,,,,,,Nutrition Supplements,Unknown,,,,41.294331,-96.122901
@@ -3486,7 +3486,7 @@ osm-node-354355236,Saint John Lutheran Church,,,,,,,Place Of Worship,Unknown,,,,
 osm-node-357794373,Saint John Vianne Catholic Church of Millard,,,,,,,Place Of Worship,Unknown,,,,41.199529,-96.107806
 osm-node-357794398,Saint John the Baptist Greek Orthodox Church,"602 Park Avenue, Omaha, NE 68105",602 Park Avenue,Omaha,NE,68105,(402) 345-7103,Place Of Worship,Accessible,,https://www.stjohnsgreekorthodox.org/,,41.254038,-95.956265
 osm-node-357795551,Saint Johns Lutheran Church,,,,,,,Place Of Worship,Unknown,,,,41.367917,-96.157561
-osm-way-351764149,Saint John’s Church,,,,,,,Place Of Worship,Unknown,,,,41.265327,-95.948286
+osm-way-351764149,Saint John?? Church,,,,,,,Place Of Worship,Unknown,,,,41.265327,-95.948286
 osm-node-357762168,Saint Joseph School Building,"1723 South 17th Street, Omaha, NE 68108",1723 South 17th Street,Omaha,NE,68108,,Place Of Worship,Unknown,,https://allsaintscs.org/st-joseph-parish.html,,41.2421,-95.938305
 osm-node-357793846,Saint Josephs Church,"1723 South 17th Street, Omaha, NE 68108",1723 South 17th Street,Omaha,NE,68108,,Place Of Worship,Unknown,,https://allsaintscs.org/st-joseph-parish.html,,41.241691,-95.937919
 osm-way-412564088,Saint Leo Catholic Church,"1920 North 102nd Street, Omaha, NE 68114",1920 North 102nd Street,Omaha,NE,68114,(402) 397-0407,Place Of Worship,Unknown,,https://www.stleo.net/,,41.277256,-96.072669
@@ -3748,7 +3748,7 @@ osm-node-357794100,Essential Pregnancy Services,"6220 Maple Street, Omaha, 68114
 osm-node-357791761,First City Church,"1908 Lloyd Street, Bellevue, NE 68005",1908 Lloyd Street,Bellevue,NE,68005,,Religion,Unknown,,,,41.149166,-95.919457
 osm-way-1470052657,Saint Mary's Convent,,,,,,,Religion,Unknown,,,,41.204825,-95.966982
 osm-way-1470052659,St. Mary Rectory,"3529 Q Street, Omaha, NE 68107",3529 Q Street,Omaha,NE,68107,,Religion,Unknown,,,,41.205114,-95.966708
-osm-way-1352138746,Women’s Care Center,"3737 Dodge Street, Omaha, NE 68131",3737 Dodge Street,Omaha,NE,68131,,Religion,Unknown,,,,41.259479,-95.968783
+osm-way-1352138746,Women?? Care Center,"3737 Dodge Street, Omaha, NE 68131",3737 Dodge Street,Omaha,NE,68131,,Religion,Unknown,,,,41.259479,-95.968783
 osm-node-6474149432,Aaron's,,,,,,,Rental,Unknown,,,,41.262246,-95.873086
 osm-way-1315812937,Ace Rent To Own,"616 South Saddle Creek Road, Omaha, NE 68106",616 South Saddle Creek Road,Omaha,NE,68106,(402) 558-2244,Rental,Unknown,,https://www.acerenttoown.com/omaha-ne-saddlecreek,"Mo,Th,Fr 09:00-14:00; Tu,We,Sa 09:00-15:00",41.253966,-95.984444
 osm-way-192567403,Penske Truck Rental,,,,,,,Rental,Unknown,,,,41.262333,-95.891676
@@ -3953,7 +3953,7 @@ osm-node-2024131448,Great American Grille,"2702 Mid-America Drive, 51501",2702 M
 osm-node-7265019896,Greek Islands,,,,,,,Restaurant,Unknown,,,,41.24117,-95.969122
 osm-way-961452203,Guacamaya night club,"5002 South 33rd Street, Omaha, NE 68107",5002 South 33rd Street,Omaha,NE,68107,,Restaurant,Unknown,,,,41.208592,-95.963579
 osm-node-11397041174,Happy Buddhas Asian Cuisine,"3608 Twin Creek Drive, Bellevue, NE 68123",3608 Twin Creek Drive,Bellevue,NE,68123,(531) 300-2832,Restaurant,Unknown,,https://happybuddhasfood.com/,,41.142647,-95.968127
-osm-node-12803277292,Happy Buddha’s Restaurant,"3608 Twin Creek Dr #107, Bellevue, NE 68123","3608 Twin Creek Dr #107, Bellevue, NE 68123",,,,(531) 300-2832,Restaurant,Unknown,,https://happybuddhasfood.com/,Su 11:00-20:00; Tu-Sa 11:00-21:00,41.142565,-95.968186
+osm-node-12803277292,Happy Buddha?? Restaurant,"3608 Twin Creek Dr #107, Bellevue, NE 68123","3608 Twin Creek Dr #107, Bellevue, NE 68123",,,,(531) 300-2832,Restaurant,Unknown,,https://happybuddhasfood.com/,Su 11:00-20:00; Tu-Sa 11:00-21:00,41.142565,-95.968186
 osm-node-5359998626,Harand Bar-B-Q,,,,,,,Restaurant,Unknown,,,,41.285201,-95.997802
 osm-way-685020042,Harold's Koffee House,"8327 North 30th Street, Omaha, NE 68112",8327 North 30th Street,Omaha,NE,68112,(402) 451-9776,Restaurant,Unknown,,https://www.haroldskoffeehouse.com,,41.3361,-95.960102
 osm-node-11768051847,Hawaiian Bros Island Grill,"16171 Stevens Point Street, Gretna, NE 68028",16171 Stevens Point Street,Gretna,NE,68028,(402) 282-8582,Restaurant,Unknown,,https://hawaiianbros.com/locations/gretna/,,41.144656,-96.164558
@@ -4042,7 +4042,7 @@ osm-way-388529284,Little King,,,,,,,Restaurant,Unknown,,,,41.204845,-96.132538
 osm-node-12077557787,LongHorn Steakhouse,,,,,,,Restaurant,Unknown,,,,41.259208,-96.028248
 osm-way-170817642,LongHorn Steakhouse,"3040 South 143rd Plaza, 68144",3040 South 143rd Plaza,,,68144,,Restaurant,Unknown,,,,41.230837,-96.137617
 osm-way-1473473583,Los Portales,"2613 South 13th Street, Omaha, NE 68108",2613 South 13th Street,Omaha,NE,68108,,Restaurant,Unknown,,,,41.234313,-95.933776
-osm-node-3758513725,Los Tapatíos Mexican Grill and Bar,"3905 Twinn, Bellevue, NE 68123",3905 Twinn,Bellevue,NE,68123,(402) 810-9722,Restaurant,Unknown,,,,41.140819,-95.971264
+osm-node-3758513725,Los Tapat?os Mexican Grill and Bar,"3905 Twinn, Bellevue, NE 68123",3905 Twinn,Bellevue,NE,68123,(402) 810-9722,Restaurant,Unknown,,,,41.140819,-95.971264
 osm-node-4434446568,Luigi's,"101 West Mission Avenue, Bellevue, NE 68005",101 West Mission Avenue,Bellevue,NE,68005,,Restaurant,Unknown,,https://www.luigisbellevue.com/,Mo-Sa 11:00-21:00,41.136082,-95.893985
 osm-node-13036865982,Lux American Grill,"9839 South 96th Street, Papillion, NE 68046",9839 South 96th Street,Papillion,NE,68046,,Restaurant,Unknown,,https://luxamericangrill.com/,,41.164199,-96.0612
 osm-node-6533361669,Lyle's Pizzeria,"5213 Leavenworth Street, Omaha, NE 68106",5213 Leavenworth Street,Omaha,NE,68106,,Restaurant,Unknown,,,,41.252191,-95.99588
@@ -5093,3 +5093,6 @@ osm-node-12185510970,Shred Nation,"304 Olson Drive, Papillion, NE 68046",304 Ols
 osm-node-2496360044,Student Transportation of America North Terminal,,,,,,,Yes,Unknown,,,,41.314337,-95.918816
 osm-node-10929329947,The Benefit Group,"11924 Arbor Street, Omaha, NE 68144",11924 Arbor Street,Omaha,NE,68144,(800) 333-8602,Yes,Unknown,,https://tbgco.com/,,41.236869,-96.098947
 osm-node-9063421415,The Simple Man,"8712 Pacific Street, Omaha, NE 68114",8712 Pacific Street,Omaha,NE,68114,(402) 979-6423,Yes,Unknown,,https://www.thesimplemanstore.com/,,41.249144,-96.047494
+omaha_businesses_glide.csv,Sozo's Coffehouse,"1314 Jones St, Omaha, NE 68102",1314 Jones St,Omaha,NE,68102,(402) 671-0450,Cafe,Not accessible,,https://www.sozocoffeehouse.com/,,41.2535485,-95.93407
+125e6a46-b201-43a8-acb8-8ba53db847bd,Hyvee,"10855 191st St, Omaha, NE 68136",10855 191st St,Omaha,NE,68136,(531) 239-3850,Grocery,Yes,,https://www.hy-vee.com/stores/detail.aspx?s=5330&utm_source=google&utm_medium=organic&utm_campaign=gmb-listing,,41.15022138,-96.21320073
+4c0e3dca-a433-42b5-bb8f-c16722b9a1f5,Walmart,"11350 Wickersham Blvd, Gretna, NE 68028",11350 Wickersham Blvd,Gretna,NE,68028,(402) 881-3530,Grocery,Yes,,https://www.walmart.com/store/4600-gretna-ne/?veh=seo_loc,,41.14345055,-96.16550231
