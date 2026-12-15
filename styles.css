@@ -250,6 +250,12 @@ dialog.app-dialog::backdrop { z-index: 999; }
 .form-submit { width: 100%; margin-top: 3px; }
 .detail-kicker { margin: 7px 0 0; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
 .detail-address { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.business-contact-list { display: grid; gap: 6px; margin: 10px 0 12px; }
+.business-contact-list > div { display: grid; grid-template-columns: 62px minmax(0,1fr); gap: 8px; align-items: baseline; }
+.business-contact-list dt { color: var(--muted); font-size: 10px; font-weight: 700; }
+.business-contact-list dd { min-width: 0; margin: 0; color: var(--ink); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.business-contact-list a { color: var(--green-dark); font-weight: 700; text-underline-offset: 2px; }
+.business-contact-list a:hover { color: var(--blue-dark); }
 .business-distance { margin: 4px 0 0; color: var(--green-dark); font-size: 11px; font-weight: 600; }
 .business-description { margin: 11px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .detail-disclaimer { margin: 0 0 18px; color: var(--muted); font-size: 9px; line-height: 1.55; }

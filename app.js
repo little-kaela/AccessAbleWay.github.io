@@ -392,6 +392,18 @@ function safeText(value) {
   })[char]);
 }
 
+function normalizedWebsiteUrl(value) {
+  const rawValue = String(value || "").trim();
+  if (!rawValue) return "";
+  const candidate = /^https?:\/\//i.test(rawValue) ? rawValue : `https://${rawValue}`;
+  try {
+    const url = new URL(candidate);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch (error) {
+    return "";
+  }
+}
+
 function getRatings() {
   return state.ratings;
 }
@@ -1016,6 +1028,14 @@ function openPlace(placeId) {
     ? `<div class="access-warning" role="status"><strong>Not wheelchair accessible.</strong><p>A community checklist reports that a required ramp or elevator is missing. Confirm current access with the business.</p></div>`
     : "";
   const description = place.description ? `<p class="business-description">${safeText(place.description)}</p>` : "";
+  const phone = String(place.phone || "").trim();
+  const phoneHref = phone.replace(/[^0-9+*#,;x]/gi, "");
+  const websiteUrl = normalizedWebsiteUrl(place.website);
+  const contactDetails = `
+    <dl class="business-contact-list">
+      <div><dt>Phone</dt><dd>${phone ? `<a href="tel:${safeText(phoneHref)}">${safeText(phone)}</a>` : "Phone number not available"}</dd></div>
+      <div><dt>Website</dt><dd>${websiteUrl ? `<a href="${safeText(websiteUrl)}" target="_blank" rel="noopener noreferrer">Visit website<span class="sr-only"> for ${safeText(place.name)}</span> <span aria-hidden="true">↗</span></a>` : "Website not available"}</dd></div>
+    </dl>`;
   elements.detailContent.innerHTML = `
     <div class="business-detail">
       <div class="eyebrow small-eyebrow"><span class="eyebrow-line"></span> OMAHA PLACES DIRECTORY</div>
@@ -1024,7 +1044,8 @@ function openPlace(placeId) {
         <section class="business-overview" aria-labelledby="detail-title">
           <p class="detail-kicker">${safeText(place.category)}</p>
           <h2 id="detail-title">${safeText(place.name)}</h2>
-          <p class="detail-address">${safeText(place.address || place.city || "Omaha area")} ${place.phone ? `· ${safeText(place.phone)}` : ""}</p>
+          <p class="detail-address">${safeText(place.address || place.city || "Omaha area")}</p>
+          ${contactDetails}
           ${distanceDescription}
           ${overallRating}
           ${accessWarning}
