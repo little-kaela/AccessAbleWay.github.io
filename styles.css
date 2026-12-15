@@ -137,6 +137,8 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 .places-grid.search-results .place-art { height: 150px; }
 .places-grid.search-results .place-info { padding: 16px; }
 .places-grid.search-results .place-info h3 { overflow: visible; white-space: normal; }
+.load-more-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 0; color: var(--muted); font-size: 11px; }
+.load-more-row .outline-button { width: auto; min-width: 130px; margin: 0; padding: 0 16px; }
 .place-card { min-width: 0; overflow: hidden; border: 1px solid var(--green-pale); border-radius: 10px; background: var(--white); box-shadow: var(--shadow); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
 .place-card:hover { transform: translateY(-3px); box-shadow: 0 13px 30px rgba(43,62,50,.11); }
 .place-art { position: relative; height: 112px; overflow: hidden; background: var(--green-pale); }

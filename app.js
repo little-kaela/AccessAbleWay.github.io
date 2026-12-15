@@ -5,6 +5,8 @@ const REPORT_LIFETIME_HOURS = 72;
 const PHOTO_BUCKET = "community-photos";
 const MAX_COMMUNITY_PHOTOS = 3;
 const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
+const RESULTS_PAGE_SIZE = 30;
+const SEARCH_DEBOUNCE_MS = 200;
 const PHOTO_EXTENSIONS = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -84,6 +86,8 @@ const state = {
   reports: [],
   query: "",
   filter: "all",
+  searchLimit: RESULTS_PAGE_SIZE,
+  exploreLimit: RESULTS_PAGE_SIZE,
   activeView: "search",
   activePlaceId: null,
   ratingSchemaAvailable: null,
@@ -218,6 +222,7 @@ function parseCsv(text) {
     return {
       id: record.business_id,
       name: record.name,
+      searchName: normalizeSearchText(record.name),
       category: record.category || "Local place",
       address,
       city,
@@ -822,8 +827,8 @@ function isInFilter(place, filter) {
 function getFilteredPlaces({ query = "", filter = "all" } = {}) {
   const normalizedQuery = normalizeSearchText(query);
   return state.places.filter((place) => {
-    const searchable = normalizeSearchText(`${place.name} ${place.category} ${place.address} ${place.city}`);
-    return (!normalizedQuery || searchable.includes(normalizedQuery)) && isInFilter(place, filter);
+    const businessName = place.searchName || normalizeSearchText(place.name);
+    return (!normalizedQuery || businessName.includes(normalizedQuery)) && isInFilter(place, filter);
   });
 }
 
@@ -836,26 +841,35 @@ function distanceFromDowntown(place) {
   return Math.hypot((place.lat - 41.2565) * 1.15, place.lon + 95.9345);
 }
 
-function prioritizePlaces(places) {
+function placePriority(place) {
+  if (Number.isFinite(place.priorityRank)) return place.priorityRank;
+  const category = `${place.category} ${place.name}`.toLowerCase();
+  const relevant = ["food", "outdoors", "culture", "shopping", "grocery", "clothing", "entertainment", "community"]
+    .some((key) => hasCategory(category, CATEGORY_MATCHES[key]));
+  place.priorityRank = (place.status.startsWith("Accessible") ? 3 : 0)
+    + (relevant ? 2 : 0)
+    + (hasCategory(category, CATEGORY_MATCHES.coffee) ? 1 : 0);
+  place.downtownDistance = distanceFromDowntown(place);
+  return place.priorityRank;
+}
+
+function prioritizePlaces(places, query = "") {
+  const normalizedQuery = normalizeSearchText(query);
   return [...places].sort((a, b) => {
-    const aAccessible = a.status.startsWith("Accessible") ? 1 : 0;
-    const bAccessible = b.status.startsWith("Accessible") ? 1 : 0;
-    const aCategory = `${a.category} ${a.name}`.toLowerCase();
-    const bCategory = `${b.category} ${b.name}`.toLowerCase();
-    const aRelevant = ["food", "outdoors", "culture", "shopping", "grocery", "clothing", "entertainment", "community"].some((key) => hasCategory(aCategory, CATEGORY_MATCHES[key]));
-    const bRelevant = ["food", "outdoors", "culture", "shopping", "grocery", "clothing", "entertainment", "community"].some((key) => hasCategory(bCategory, CATEGORY_MATCHES[key]));
-    const aCoffee = hasCategory(aCategory, CATEGORY_MATCHES.coffee);
-    const bCoffee = hasCategory(bCategory, CATEGORY_MATCHES.coffee);
-    const aRank = aAccessible * 3 + (aRelevant ? 2 : 0) + (aCoffee ? 1 : 0);
-    const bRank = bAccessible * 3 + (bRelevant ? 2 : 0) + (bCoffee ? 1 : 0);
-    return bRank - aRank || distanceFromDowntown(a) - distanceFromDowntown(b);
+    if (normalizedQuery) {
+      const aStartsWith = (a.searchName || normalizeSearchText(a.name)).startsWith(normalizedQuery) ? 1 : 0;
+      const bStartsWith = (b.searchName || normalizeSearchText(b.name)).startsWith(normalizedQuery) ? 1 : 0;
+      if (aStartsWith !== bStartsWith) return bStartsWith - aStartsWith;
+    }
+    return placePriority(b) - placePriority(a)
+      || a.downtownDistance - b.downtownDistance
+      || a.name.localeCompare(b.name);
   });
 }
 
-function renderPlaceCard(place, index) {
+function renderPlaceCard(place, index, favorites = new Set()) {
   const rating = ratingsSummary(place.id);
-  const favorites = getFavorites();
-  const favorite = favorites.includes(place.id);
+  const favorite = favorites.has(place.id);
   const verifiedImage = getVerifiedPlaceImage(place);
   const thumbnail = verifiedImage ? verifiedImage.src : getCommunityPhotoUrls(place.id)[0];
   const cardVisual = thumbnail
@@ -892,36 +906,44 @@ function renderPlaceCard(place, index) {
 }
 
 function renderPlaces() {
-  const explorePlaces = prioritizePlaces(getFilteredPlaces({ filter: state.filter }));
+  if (state.activeView === "map") return;
+  const favorites = new Set(getFavorites());
   const searchQuery = state.query.trim();
   const hasSearchQuery = Boolean(normalizeSearchText(searchQuery));
-  const searchPlaces = hasSearchQuery
-    ? prioritizePlaces(getFilteredPlaces({ query: searchQuery }))
-    : [];
+  if (state.activeView === "search" && hasSearchQuery) {
+    const searchPlaces = prioritizePlaces(getFilteredPlaces({ query: searchQuery }), searchQuery);
+    const visiblePlaces = searchPlaces.slice(0, state.searchLimit);
+    if (!searchPlaces.length) {
+      elements.searchGrid.classList.remove("search-results");
+      elements.searchGrid.innerHTML = `<div class="empty-state"><strong>No business names found for “${safeText(searchQuery)}”</strong><p>Try another business name.</p><button class="text-button clear-search">Clear search <span aria-hidden="true">→</span></button></div>`;
+      elements.searchResultsTitle.textContent = "No matching businesses";
+      elements.searchResultsSubtitle.textContent = "Search checks business names only.";
+      return;
+    }
+    elements.searchGrid.classList.add("search-results");
+    elements.searchGrid.innerHTML = visiblePlaces.map((place, index) => renderPlaceCard(place, index, favorites)).join("")
+      + renderLoadMore("search", visiblePlaces.length, searchPlaces.length);
+    elements.searchResultsTitle.textContent = `${searchPlaces.length} ${searchPlaces.length === 1 ? "place" : "places"} for “${searchQuery}”`;
+    elements.searchResultsSubtitle.textContent = `Showing ${visiblePlaces.length} of ${searchPlaces.length} business-name matches.`;
+    return;
+  }
 
+  if (state.activeView === "search") {
+    elements.searchGrid.classList.remove("search-results");
+    elements.searchGrid.innerHTML = `<div class="empty-state"><strong>Search to see matching businesses</strong><p>Enter a business name above.</p></div>`;
+    elements.searchResultsTitle.textContent = "Search results";
+    elements.searchResultsSubtitle.textContent = "Results appear after you search by business name.";
+    return;
+  }
+
+  const explorePlaces = prioritizePlaces(getFilteredPlaces({ filter: state.filter }));
+  const visiblePlaces = explorePlaces.slice(0, state.exploreLimit);
   if (!explorePlaces.length) {
     elements.exploreGrid.innerHTML = `<div class="empty-state"><strong>No places match this filter</strong><p>Choose another category or show everything.</p><button class="text-button clear-filters">Clear filters <span aria-hidden="true">→</span></button></div>`;
   } else {
-    elements.exploreGrid.innerHTML = explorePlaces.map(renderPlaceCard).join("");
+    elements.exploreGrid.innerHTML = visiblePlaces.map((place, index) => renderPlaceCard(place, index, favorites)).join("")
+      + renderLoadMore("explore", visiblePlaces.length, explorePlaces.length);
   }
-
-  if (hasSearchQuery && searchPlaces.length) {
-    elements.searchGrid.classList.add("search-results");
-    elements.searchGrid.innerHTML = searchPlaces.map(renderPlaceCard).join("");
-    elements.searchResultsTitle.textContent = `${searchPlaces.length} ${searchPlaces.length === 1 ? "place" : "places"} for “${searchQuery}”`;
-    elements.searchResultsSubtitle.textContent = "Directory listings are not a guarantee of current access.";
-  } else if (hasSearchQuery) {
-    elements.searchGrid.classList.remove("search-results");
-    elements.searchGrid.innerHTML = `<div class="empty-state"><strong>No places found for “${safeText(searchQuery)}”</strong><p>Try a different search term.</p><button class="text-button clear-search">Clear search <span aria-hidden="true">→</span></button></div>`;
-    elements.searchResultsTitle.textContent = "No matching places";
-    elements.searchResultsSubtitle.textContent = "Try another business, address, category, or neighborhood.";
-  } else {
-    elements.searchGrid.classList.remove("search-results");
-    elements.searchGrid.innerHTML = `<div class="empty-state"><strong>Search to see matching businesses</strong><p>Enter a business, address, category, or neighborhood above.</p></div>`;
-    elements.searchResultsTitle.textContent = "Search results";
-    elements.searchResultsSubtitle.textContent = "Results appear after you search.";
-  }
-
   if (state.filter !== "all") {
     elements.exploreResultsTitle.textContent = state.filter === "known"
       ? "Places with listed access information"
@@ -931,6 +953,12 @@ function renderPlaces() {
     elements.exploreResultsTitle.textContent = "All Omaha businesses";
     elements.exploreResultsSubtitle.textContent = `${explorePlaces.length} directory ${explorePlaces.length === 1 ? "business" : "businesses"} to explore.`;
   }
+}
+
+function renderLoadMore(view, visibleCount, totalCount) {
+  if (visibleCount >= totalCount) return "";
+  const remaining = totalCount - visibleCount;
+  return `<div class="load-more-row"><span>Showing ${visibleCount} of ${totalCount}</span><button class="outline-button load-more-places" type="button" data-results-view="${view}">Load ${Math.min(RESULTS_PAGE_SIZE, remaining)} more</button></div>`;
 }
 
 function filterTitle(filter) {
@@ -1455,6 +1483,8 @@ function switchView(view) {
   if (view === "map") {
     renderMap();
     setTimeout(() => mapState.community?.invalidateSize(), 0);
+  } else {
+    renderPlaces();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1473,11 +1503,22 @@ document.addEventListener("click", (event) => {
   const filterButton = event.target.closest(".filter-chip");
   if (filterButton) {
     state.filter = filterButton.dataset.filter;
+    state.exploreLimit = RESULTS_PAGE_SIZE;
     document.querySelectorAll(".filter-chip").forEach((button) => {
       const selected = button === filterButton;
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-pressed", String(selected));
     });
+    renderPlaces();
+    return;
+  }
+  const loadMoreButton = event.target.closest(".load-more-places");
+  if (loadMoreButton) {
+    if (loadMoreButton.dataset.resultsView === "search") {
+      state.searchLimit += RESULTS_PAGE_SIZE;
+    } else {
+      state.exploreLimit += RESULTS_PAGE_SIZE;
+    }
     renderPlaces();
     return;
   }
@@ -1567,6 +1608,7 @@ document.addEventListener("click", (event) => {
   if (closeButton) closeButton.closest("dialog").close();
   if (event.target.closest(".clear-filters")) {
     state.filter = "all";
+    state.exploreLimit = RESULTS_PAGE_SIZE;
     document.querySelectorAll(".filter-chip").forEach((button) => {
       const selected = button.dataset.filter === "all";
       button.classList.toggle("selected", selected);
@@ -1577,6 +1619,7 @@ document.addEventListener("click", (event) => {
   }
   if (event.target.closest(".clear-search")) {
     state.query = "";
+    state.searchLimit = RESULTS_PAGE_SIZE;
     elements.search.value = "";
     renderPlaces();
   }
@@ -1620,13 +1663,18 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+let searchDebounceTimer;
 elements.search.addEventListener("input", () => {
   state.query = elements.search.value;
-  renderPlaces();
+  state.searchLimit = RESULTS_PAGE_SIZE;
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(renderPlaces, SEARCH_DEBOUNCE_MS);
 });
 elements.searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  clearTimeout(searchDebounceTimer);
   state.query = elements.search.value;
+  state.searchLimit = RESULTS_PAGE_SIZE;
   renderPlaces();
   elements.search.focus();
 });
