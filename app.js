@@ -1,6 +1,6 @@
 const DIRECTORY_URL = "./omaha_businesses_glide.csv";
+const PLACE_IMAGES_URL = "./place-images.json";
 const REPORT_LIFETIME_HOURS = 72;
-const CARD_IMAGE_FALLBACK = "./assets/images/omaha-gene-leahy-mall.jpg";
 const PHOTO_BUCKET = "community-photos";
 const MAX_COMMUNITY_PHOTOS = 3;
 const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -61,13 +61,23 @@ const CATEGORY_MATCHES = {
   community: ["library", "community", "social facility", "place of worship", "government", "civic", "arts"],
 };
 const CATEGORY_ICONS = {
-  food: "◒", cafe: "☕", coffee: "☕", culture: "✳", arts: "✳", outdoors: "⌁",
-  park: "☼", library: "▤", shopping: "◈", restaurant: "♨", books: "▧",
-  default: "✳",
+  "place of worship": "◇", school: "▤", university: "▤", college: "▤", kindergarten: "▤",
+  supermarket: "▦", grocery: "▦", convenience: "▦", marketplace: "▦",
+  fuel: "⛽", gas: "⛽", cafe: "☕", coffee: "☕", bakery: "♨",
+  restaurant: "♨", "fast food": "♨", bar: "◒", pub: "◒", food: "♨",
+  bank: "$", pharmacy: "+", chemist: "+", hospital: "+", clinic: "+", doctors: "+", dentist: "+",
+  library: "▤", books: "▤", theatre: "✦", theater: "✦", cinema: "▶", "events venue": "✦",
+  mall: "◈", shopping: "◈", clothes: "◈", "department store": "◈", store: "◈",
+  "car repair": "⌕", car: "◇", "car wash": "◇", bicycle: "◇",
+  hairdresser: "✂", beauty: "✦", veterinary: "♢", pet: "♢",
+  park: "♧", outdoors: "♧", sports: "◉", government: "▥", "public building": "▥",
+  hotel: "⌂", bed: "⌂", community: "◎", culture: "✳", arts: "✳",
+  default: "•",
 };
 
 const state = {
   places: [],
+  placeImages: {},
   ratings: {},
   reports: [],
   query: "",
@@ -229,10 +239,21 @@ function normalizeStatus(status) {
 
 async function loadPlaces() {
   try {
-    const response = await fetch(DIRECTORY_URL);
+    const [response, imageResponse] = await Promise.all([
+      fetch(DIRECTORY_URL),
+      fetch(PLACE_IMAGES_URL).catch(() => null),
+    ]);
     if (!response.ok) throw new Error(`The local directory returned ${response.status}.`);
     const csv = await response.text();
     state.places = parseCsv(csv);
+    if (imageResponse && imageResponse.ok) {
+      try {
+        const imageRegistry = await imageResponse.json();
+        state.placeImages = imageRegistry && typeof imageRegistry === "object" ? imageRegistry : {};
+      } catch (imageError) {
+        console.error("Could not load the verified place-image registry.", imageError);
+      }
+    }
   } catch (error) {
     console.error("Could not load the Omaha places directory.", error);
     state.places = FALLBACK_PLACES;
@@ -438,10 +459,14 @@ function getCommunityPhotoUrls(placeId) {
 }
 
 function renderBusinessGallery(place) {
-  const photos = getCommunityPhotoUrls(place.id);
-  const mainPhoto = photos[0]
-    ? `<img src="${safeText(photos[0])}" alt="${safeText(`${place.name} community photo 1`)}">`
-    : "";
+  const verifiedImage = getVerifiedPlaceImage(place);
+  const communityPhotos = getCommunityPhotoUrls(place.id);
+  const photos = [...(verifiedImage ? [verifiedImage.src] : []), ...communityPhotos];
+  const mainPhoto = verifiedImage
+    ? `<img class="verified-place-photo" src="${safeText(verifiedImage.src)}" alt="${safeText(verifiedImage.alt)}">`
+    : photos[0]
+      ? `<img src="${safeText(photos[0])}" alt="${safeText(`${place.name} community photo 1`)}">`
+      : `<span class="place-art-icon" aria-hidden="true">${safeText(categoryIcon(place))}</span><span class="category-placeholder-label">${safeText(place.category)}</span>`;
   const thumbnails = Array.from({ length: 5 }, (_, slot) => {
     const index = slot + 1;
     const url = photos[index];
@@ -454,9 +479,10 @@ function renderBusinessGallery(place) {
     : `<button class="business-photo business-photo-add" type="button" data-add-photo aria-label="Add photos with your accessibility rating">+</button>`;
   return `
     <div class="business-gallery">
-      <div class="business-photo business-photo-main${photos.length ? "" : " business-photo-placeholder"}">${mainPhoto}</div>
+      <div class="business-photo business-photo-main${photos.length ? "" : ` category-placeholder tone-${categoryTone(place)}`}">${mainPhoto}</div>
       <div class="business-photo-thumbnails">${thumbnails}${lastTile}</div>
-    </div>`;
+    </div>
+    ${verifiedImage ? `<p class="photo-credit">Place photo: <a href="${safeText(verifiedImage.sourceUrl)}" target="_blank" rel="noopener noreferrer">${safeText(verifiedImage.creator)}</a> · <a href="${safeText(verifiedImage.licenseUrl)}" target="_blank" rel="noopener noreferrer">${safeText(verifiedImage.license)}</a>. Verified for ${safeText(verifiedImage.verifiedLocation)}.</p>` : ""}`;
 }
 
 function hasChecklist(entry) {
@@ -616,9 +642,20 @@ function getFavorites() {
 }
 
 function categoryIcon(place) {
-  const category = `${place.category} ${place.name}`.toLowerCase();
+  const category = place.category.toLowerCase();
   const match = Object.keys(CATEGORY_ICONS).find((key) => key !== "default" && hasCategory(category, [key]));
   return CATEGORY_ICONS[match] || CATEGORY_ICONS.default;
+}
+
+function categoryTone(place) {
+  return [...place.category].reduce((total, character) => total + character.charCodeAt(0), 0) % 6;
+}
+
+function getVerifiedPlaceImage(place) {
+  const image = state.placeImages[place.id];
+  if (!image || image.placeName !== place.name) return null;
+  const requiredFields = ["src", "alt", "creator", "sourceUrl", "license", "licenseUrl", "verifiedLocation"];
+  return requiredFields.every((field) => typeof image[field] === "string" && image[field].trim()) ? image : null;
 }
 
 function hasCategory(text, keywords) {
@@ -778,7 +815,11 @@ function renderPlaceCard(place, index) {
   const rating = ratingsSummary(place.id);
   const favorites = getFavorites();
   const favorite = favorites.includes(place.id);
-  const thumbnail = getCommunityPhotoUrls(place.id)[0] || CARD_IMAGE_FALLBACK;
+  const verifiedImage = getVerifiedPlaceImage(place);
+  const thumbnail = verifiedImage ? verifiedImage.src : getCommunityPhotoUrls(place.id)[0];
+  const cardVisual = thumbnail
+    ? `<img class="place-card-image" src="${safeText(thumbnail)}" alt="" loading="lazy" decoding="async">`
+    : `<span class="place-art-icon" aria-hidden="true">${safeText(categoryIcon(place))}</span>`;
   const ratingLabel = rating.count
     ? `<span class="rating-mini">Access ${Math.round(rating.average)}/100</span>`
     : `<span class="rating-mini muted-rating">${rating.assessmentCount ? "Assessment in progress" : "No access ratings yet"}</span>`;
@@ -789,8 +830,8 @@ function renderPlaceCard(place, index) {
     : "";
   return `
     <article class="place-card" tabindex="0" role="button" aria-label="View ${safeText(place.name)} details" data-place-id="${safeText(place.id)}">
-      <div class="place-art tone-${index % 6} has-photo">
-        <img class="place-card-image" src="${safeText(thumbnail)}" alt="" loading="lazy" decoding="async">
+      <div class="place-art tone-${categoryTone(place)}${thumbnail ? " has-photo" : ""}" data-placeholder-icon="${safeText(categoryIcon(place))}">
+        ${cardVisual}
         <span class="place-category">${safeText(place.category)}</span>
         <button class="favorite-button ${favorite ? "saved" : ""}" data-favorite-id="${safeText(place.id)}" aria-label="${favorite ? "Remove from" : "Save to"} favorites" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button>
       </div>
@@ -1485,7 +1526,15 @@ document.addEventListener("error", (event) => {
     || !image.classList.contains("place-card-image")
     || image.dataset.fallbackAttempted) return;
   image.dataset.fallbackAttempted = "true";
-  image.src = CARD_IMAGE_FALLBACK;
+  const artwork = image.closest(".place-art");
+  if (!artwork) return;
+  image.remove();
+  artwork.classList.remove("has-photo");
+  const icon = document.createElement("span");
+  icon.className = "place-art-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = artwork.dataset.placeholderIcon || CATEGORY_ICONS.default;
+  artwork.prepend(icon);
 }, true);
 
 document.addEventListener("keydown", (event) => {

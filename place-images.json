@@ -1,0 +1,82 @@
+{
+  "osm-way-406328684": {
+    "placeName": "Gorat's Steakhouse",
+    "src": "./assets/place-images/gorats-steakhouse.jpg",
+    "alt": "Exterior of Gorat's Steakhouse on Center Street in Omaha",
+    "creator": "Matt Johnson",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gorat_Steakhouse.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "verifiedLocation": "Gorat's Steakhouse, 4917 Center Street"
+  },
+  "osm-node-3319453306": {
+    "placeName": "La Buvette",
+    "src": "./assets/place-images/la-buvette.jpg",
+    "alt": "Exterior of La Buvette in Omaha's Old Market",
+    "creator": "Seasider53",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Buvette_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "verifiedLocation": "La Buvette at 41.254969, -95.930550"
+  },
+  "osm-node-3911214429": {
+    "placeName": "The Bike Union",
+    "src": "./assets/place-images/the-bike-union.jpg",
+    "alt": "Exterior of The Bike Union in Omaha",
+    "creator": "Djnichols62",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Bike_Union-Exterior.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "verifiedLocation": "The Bike Union, 1818 Dodge Street"
+  },
+  "osm-way-180645023": {
+    "placeName": "Target",
+    "src": "./assets/place-images/target-west-center.jpg",
+    "alt": "Exterior of the Target store on West Center Road in Omaha",
+    "creator": "Ahhitsandrew",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:TargetT1777SuperTarget.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "verifiedLocation": "Target, 17810 West Center Road"
+  },
+  "osm-node-3917184865": {
+    "placeName": "The Amazing Pizza Machine",
+    "src": "./assets/place-images/amazing-pizza-machine.jpg",
+    "alt": "Entrance of The Amazing Pizza Machine in Omaha",
+    "creator": "WiinterU",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amazing_Pizza_Machine_Omaha.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "verifiedLocation": "The Amazing Pizza Machine at 41.202704, -96.133656"
+  },
+  "osm-way-170710125": {
+    "placeName": "Oak View Mall",
+    "src": "./assets/place-images/oak-view-mall.jpg",
+    "alt": "Front exterior of Oak View Mall in Omaha",
+    "creator": "WiinterU",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oak_View_Mall_Front.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "verifiedLocation": "Oak View Mall, 3001 South 144th Street"
+  },
+  "osm-way-168673391": {
+    "placeName": "Westroads Mall",
+    "src": "./assets/place-images/westroads-mall.jpg",
+    "alt": "Exterior of Westroads Mall in Omaha",
+    "creator": "JonClee86",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:OmahaWestroadsMall2010.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "verifiedLocation": "Westroads Mall, 10000 California Street"
+  },
+  "osm-node-4457231987": {
+    "placeName": "South Omaha Public Library",
+    "src": "./assets/place-images/south-omaha-library.jpg",
+    "alt": "Exterior of South Omaha Public Library",
+    "creator": "Jared Winkler",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:South_Omaha_Library_Omaha,_NE.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "verifiedLocation": "South Omaha Public Library"
+  }
+}
