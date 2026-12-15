@@ -1,5 +1,6 @@
 const DIRECTORY_URL = "./omaha_businesses_glide.csv";
 const PLACE_IMAGES_URL = "./place-images.json";
+const PLACE_CONTACTS_URL = "./place-contacts.json";
 const REPORT_LIFETIME_HOURS = 72;
 const PHOTO_BUCKET = "community-photos";
 const MAX_COMMUNITY_PHOTOS = 3;
@@ -78,6 +79,7 @@ const CATEGORY_ICONS = {
 const state = {
   places: [],
   placeImages: {},
+  placeContacts: {},
   ratings: {},
   reports: [],
   query: "",
@@ -239,9 +241,10 @@ function normalizeStatus(status) {
 
 async function loadPlaces() {
   try {
-    const [response, imageResponse] = await Promise.all([
+    const [response, imageResponse, contactResponse] = await Promise.all([
       fetch(DIRECTORY_URL),
       fetch(PLACE_IMAGES_URL).catch(() => null),
+      fetch(PLACE_CONTACTS_URL).catch(() => null),
     ]);
     if (!response.ok) throw new Error(`The local directory returned ${response.status}.`);
     const csv = await response.text();
@@ -252,6 +255,22 @@ async function loadPlaces() {
         state.placeImages = imageRegistry && typeof imageRegistry === "object" ? imageRegistry : {};
       } catch (imageError) {
         console.error("Could not load the verified place-image registry.", imageError);
+      }
+    }
+    if (contactResponse && contactResponse.ok) {
+      try {
+        const contactRegistry = await contactResponse.json();
+        state.placeContacts = contactRegistry && typeof contactRegistry === "object" ? contactRegistry : {};
+        state.places = state.places.map((place) => {
+          const supplement = state.placeContacts[place.id] || {};
+          return {
+            ...place,
+            phone: place.phone || supplement.phone || "",
+            website: place.website || supplement.website || "",
+          };
+        });
+      } catch (contactError) {
+        console.error("Could not load the OpenStreetMap contact supplement.", contactError);
       }
     }
   } catch (error) {
@@ -836,6 +855,9 @@ function renderPlaceCard(place, index) {
     ? `<span class="rating-mini">Access ${Math.round(rating.average)}/100</span>`
     : `<span class="rating-mini muted-rating">${rating.assessmentCount ? "Assessment in progress" : "No access ratings yet"}</span>`;
   const address = place.address || `${place.city || "Omaha area"} · Address not listed`;
+  const phone = String(place.phone || "").trim();
+  const phoneHref = phone.replace(/[^0-9+*#,;x]/gi, "");
+  const websiteUrl = normalizedWebsiteUrl(place.website);
   const distance = formatDistanceFromUser(place);
   const accessWarning = rating.notWheelchairAccessible
     ? `<span class="place-access-warning">Not wheelchair accessible</span>`
@@ -850,6 +872,10 @@ function renderPlaceCard(place, index) {
       <div class="place-info">
         <div class="place-title-row"><h3 title="${safeText(place.name)}">${safeText(place.name)}</h3>${ratingLabel}</div>
         <p class="place-address">${safeText(address)}</p>
+        <div class="place-contact-lines">
+          <div><span>Phone</span>${phone ? `<a class="place-contact-link" href="tel:${safeText(phoneHref)}">${safeText(phone)}</a>` : `<span class="contact-unavailable">Phone number not available</span>`}</div>
+          <div><span>Website</span>${websiteUrl ? `<a class="place-contact-link" href="${safeText(websiteUrl)}" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span><span class="sr-only"> for ${safeText(place.name)}</span></a>` : `<span class="contact-unavailable">Website not available</span>`}</div>
+        </div>
         <div class="place-meta"><span class="note-count">${rating.count ? `${rating.count} community ${rating.count === 1 ? "assessment" : "assessments"}` : "Add your perspective"}</span>${distance ? `<span class="place-distance">${distance} away</span>` : ""}${accessWarning}</div>
       </div>
     </article>`;
@@ -1455,6 +1481,11 @@ document.addEventListener("click", (event) => {
       renderPlaces();
       showToast(updated.includes(id) ? "Saved to your favorites." : "Removed from your favorites.");
     }
+    return;
+  }
+  const contactLink = event.target.closest(".place-contact-link");
+  if (contactLink) {
+    event.stopPropagation();
     return;
   }
   const placeCard = event.target.closest("[data-place-id]");
