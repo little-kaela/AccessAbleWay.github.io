@@ -423,6 +423,16 @@ function normalizedWebsiteUrl(value) {
   }
 }
 
+function renderAccessStars(score, { showValue = true } = {}) {
+  const numericScore = Math.max(0, Math.min(100, Number(score) || 0));
+  const stars = Math.round((numericScore / 20) * 2) / 2;
+  const starLabel = Number.isInteger(stars) ? String(stars) : stars.toFixed(1);
+  return `<span class="access-star-rating" role="img" aria-label="Access rating ${starLabel} out of 5 stars, converted from ${Math.round(numericScore)} out of 100">
+    <span class="star-symbols" aria-hidden="true"><span class="star-empty">★★★★★</span><span class="star-filled" style="--star-fill:${stars * 20}%">★★★★★</span></span>
+    ${showValue ? `<span class="star-value" aria-hidden="true">${starLabel}/5</span>` : ""}
+  </span>`;
+}
+
 function getRatings() {
   return state.ratings;
 }
@@ -612,7 +622,7 @@ function renderRatingRows(placeId) {
       const assessment = calculateAssessment(entry);
       return `
         <article class="business-review">
-          <div class="business-review-heading"><strong>${assessment.score === null ? "Assessment in progress" : `Access score ${assessment.score}/100`}</strong><span>Community report</span></div>
+          <div class="business-review-heading"><strong>${assessment.score === null ? "Assessment in progress" : renderAccessStars(assessment.score)}</strong><span>Community report</span></div>
           <small class="assessment-coverage">${assessment.assessedItems} of 7 checklist areas assessed</small>
           ${assessment.notWheelchairAccessible ? `<p class="access-warning"><strong>Not wheelchair accessible.</strong> A required ramp or elevator was reported missing.</p>` : ""}
           ${renderAssessmentResponses(entry)}
@@ -852,7 +862,7 @@ function renderPlaceCard(place, index) {
     ? `<img class="place-card-image" src="${safeText(thumbnail)}" alt="" loading="lazy" decoding="async">`
     : `<span class="place-art-icon" aria-hidden="true">${safeText(categoryIcon(place))}</span>`;
   const ratingLabel = rating.count
-    ? `<span class="rating-mini">Access ${Math.round(rating.average)}/100</span>`
+    ? `<span class="rating-mini"><span class="rating-prefix">Access</span>${renderAccessStars(rating.average)}</span>`
     : `<span class="rating-mini muted-rating">${rating.assessmentCount ? "Assessment in progress" : "No access ratings yet"}</span>`;
   const address = place.address || `${place.city || "Omaha area"} · Address not listed`;
   const phone = String(place.phone || "").trim();
@@ -1048,7 +1058,7 @@ function openPlace(placeId) {
   const placeDistance = formatDistanceFromUser(place);
   const distanceDescription = placeDistance ? `<p class="business-distance">${placeDistance} from you</p>` : "";
   const overallRating = summary.count
-    ? `<div class="business-overall-rating"><strong>Access score: ${Math.round(summary.average)}/100</strong><small>Average of ${summary.count} scored ${summary.count === 1 ? "assessment" : "assessments"}</small></div>`
+    ? `<div class="business-overall-rating"><strong>Access rating: ${renderAccessStars(summary.average)}</strong><small>Average of ${summary.count} scored ${summary.count === 1 ? "assessment" : "assessments"}</small></div>`
     : `<p class="feature-empty">${summary.assessmentCount ? "Checklist responses received; more yes/no answers are needed to calculate a score." : "No accessibility checklist ratings yet."}</p>`;
   const accessWarning = summary.notWheelchairAccessible
     ? `<div class="access-warning" role="status"><strong>Not wheelchair accessible.</strong><p>A community checklist reports that a required ramp or elevator is missing. Confirm current access with the business.</p></div>`
@@ -1088,7 +1098,7 @@ function openPlace(placeId) {
           <button class="primary-button rate-business-open" type="button" aria-controls="review-form" aria-expanded="false">Add an accessibility rating <span aria-hidden="true">→</span></button>
           <form class="review-form" id="review-form" hidden>
             <h3>Share an accessibility rating</h3>
-            <p class="assessment-help">Your answers calculate a score out of 100. Weights: ramp and elevator 25 each, automatic doors 20, parking, restroom stalls, and wide aisles 10 each, and rest areas 5. The score is normalized across applicable yes/no answers; “Not sure” is excluded, and ramps/elevators count only when needed.</p>
+            <p class="assessment-help">Your answers calculate an accessibility rating displayed out of 5 stars. The underlying weights are: ramp and elevator 25 each, automatic doors 20, parking, restroom stalls, and wide aisles 10 each, and rest areas 5. The rating is normalized across applicable yes/no answers; “Not sure” is excluded, and ramps/elevators count only when needed.</p>
             ${renderAssessmentQuestion("ramp_required", "Does this place need a wheelchair ramp?")}
             <div class="conditional-question" data-conditional-for="ramp_required" hidden>
               ${renderAssessmentQuestion("ramp_present", "If yes, does it have a wheelchair ramp?", true)}
