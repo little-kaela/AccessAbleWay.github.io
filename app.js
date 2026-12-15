@@ -1,6 +1,6 @@
 const DIRECTORY_URL = "./omaha_businesses_glide.csv";
 const REPORT_LIFETIME_HOURS = 72;
-const CARD_IMAGE_FALLBACK = "./accessableway_thumbnail_long.png";
+const CARD_IMAGE_FALLBACK = "./assets/images/omaha-gene-leahy-mall.jpg";
 const PHOTO_BUCKET = "community-photos";
 const MAX_COMMUNITY_PHOTOS = 3;
 const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
