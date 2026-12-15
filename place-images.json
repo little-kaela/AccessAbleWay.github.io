@@ -78,5 +78,525 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
     "verifiedLocation": "South Omaha Public Library"
+  },
+  "osm-way-180645016": {
+    "placeName": "Amoco",
+    "src": "./assets/place-images/osm-way-180645016.jpg",
+    "alt": "Openly licensed photograph of Amoco",
+    "creator": "Declan M. Martin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:New_Anderson_Amoco.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-180645016 link via OpenStreetMap image tag"
+  },
+  "osm-relation-8530135": {
+    "placeName": "Hindu Temple of Omaha",
+    "src": "./assets/place-images/osm-relation-8530135.jpg",
+    "alt": "Openly licensed photograph of Hindu Temple of Omaha",
+    "creator": "Declan M. Martin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_Hindu_Temple_Facade.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-relation-8530135 link via OpenStreetMap image tag"
+  },
+  "osm-node-357758990": {
+    "placeName": "Mercy High School",
+    "src": "./assets/place-images/osm-node-357758990.jpg",
+    "alt": "Openly licensed photograph of Mercy High School",
+    "creator": "No machine-readable author provided. TheJeffMiller~commonswiki assumed (based on copyright claims).",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:OmahaMercyHighSchool.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-node-357758990 link via Wikidata Q6818749 image (P18)"
+  },
+  "osm-node-357759901": {
+    "placeName": "Notre Dame Academy",
+    "src": "./assets/place-images/osm-node-357759901.jpg",
+    "alt": "Openly licensed photograph of Notre Dame Academy",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_Notre_Dame_center_and_W.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-node-357759901 link via Wikidata Q7063366 image (P18)"
+  },
+  "osm-node-357761712": {
+    "placeName": "Rosewater School",
+    "src": "./assets/place-images/osm-node-357761712.jpg",
+    "alt": "Openly licensed photograph of Rosewater School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rosewater_School_Omaha_from_E_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-node-357761712 link via Wikidata Q7368753 image (P18)"
+  },
+  "osm-node-357764190": {
+    "placeName": "Vinton School",
+    "src": "./assets/place-images/osm-node-357764190.jpg",
+    "alt": "Openly licensed photograph of Vinton School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vinton_School_Omaha_from_S_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-node-357764190 link via Wikidata Q7932898 image (P18)"
+  },
+  "osm-node-357793846": {
+    "placeName": "Saint Josephs Church",
+    "src": "./assets/place-images/osm-node-357793846.jpg",
+    "alt": "Openly licensed photograph of Saint Josephs Church",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Joseph%27s_Church_(Omaha)_from_W_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-node-357793846 link via Wikidata Q7589350 image (P18)"
+  },
+  "osm-node-357793881": {
+    "placeName": "Saint John African Methodist Episcopal Church",
+    "src": "./assets/place-images/osm-node-357793881.jpg",
+    "alt": "Openly licensed photograph of Saint John African Methodist Episcopal Church",
+    "creator": "Freechild",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:StjohnsAMEomaha.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-node-357793881 link via Wikidata Q7588868 image (P18)"
+  },
+  "osm-node-357794051": {
+    "placeName": "Saint Martin of Tours Church",
+    "src": "./assets/place-images/osm-node-357794051.jpg",
+    "alt": "Openly licensed photograph of Saint Martin of Tours Church",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Martin_of_Tours_(Omaha)_from_SW_2.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-node-357794051 link via Wikidata Q7590041 image (P18)"
+  },
+  "osm-node-357794076": {
+    "placeName": "Immaculate Conception Church",
+    "src": "./assets/place-images/osm-node-357794076.jpg",
+    "alt": "Openly licensed photograph of Immaculate Conception Church",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Immaculate_Conception_Church_Omaha_from_E_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-node-357794076 link via Wikidata Q14704881 image (P18)"
+  },
+  "osm-node-357794296": {
+    "placeName": "Nebraska Zen Center",
+    "src": "./assets/place-images/osm-node-357794296.jpg",
+    "alt": "Openly licensed photograph of Nebraska Zen Center",
+    "creator": "Nonin Chowaney",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nebraska_Zen_Center_(exterior).JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "verifiedLocation": "Exact osm-node-357794296 link via Wikidata Q14704985 image (P18)"
+  },
+  "osm-node-357794398": {
+    "placeName": "Saint John the Baptist Greek Orthodox Church",
+    "src": "./assets/place-images/osm-node-357794398.jpg",
+    "alt": "Openly licensed photograph of Saint John the Baptist Greek Orthodox Church",
+    "creator": "Libresauce",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._John%27s_Greek_Orthodox_Church_dome.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "verifiedLocation": "Exact osm-node-357794398 link via Wikidata Q7588737 image (P18)"
+  },
+  "osm-node-357794484": {
+    "placeName": "Saint Cecilia Cathedral",
+    "src": "./assets/place-images/osm-node-357794484.jpg",
+    "alt": "Openly licensed photograph of Saint Cecilia Cathedral",
+    "creator": "Wikimedia Commons contributor",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:OmahaNE_StCecilia.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-node-357794484 link via Wikidata Q7587469 image (P18)"
+  },
+  "osm-node-357795196": {
+    "placeName": "Kountze Memorial Lutheran Church",
+    "src": "./assets/place-images/osm-node-357795196.jpg",
+    "alt": "Openly licensed photograph of Kountze Memorial Lutheran Church",
+    "creator": "Dmartin969",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kountze_Memorial_Lutheran_Church_July_2025(South).jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-node-357795196 link via Wikidata Q6434661 image (P18)"
+  },
+  "osm-node-5737205923": {
+    "placeName": "Apple Store",
+    "src": "./assets/place-images/osm-node-5737205923.jpg",
+    "alt": "Openly licensed photograph of Apple Store",
+    "creator": "Declan M Martin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apple_Village_Pointe_2024.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-node-5737205923 link via Wikidata Q131308820 image (P18)"
+  },
+  "osm-node-7323973001": {
+    "placeName": "Ruth Sokolof Theater",
+    "src": "./assets/place-images/osm-node-7323973001.jpg",
+    "alt": "Openly licensed photograph of Ruth Sokolof Theater",
+    "creator": "Paul Heaberlin (pheaber)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Film_Streams_marquis.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "verifiedLocation": "Exact osm-node-7323973001 link via Wikidata Q16993269 image (P18)"
+  },
+  "osm-way-53624338": {
+    "placeName": "Omaha Community Playhouse",
+    "src": "./assets/place-images/osm-way-53624338.jpg",
+    "alt": "Openly licensed photograph of Omaha Community Playhouse",
+    "creator": "Americasroof at English Wikipedia",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha--playhouse.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "verifiedLocation": "Exact osm-way-53624338 link via Wikidata Q7089417 image (P18)"
+  },
+  "osm-way-170830077": {
+    "placeName": "Nebraska Orthopaedic Hospital",
+    "src": "./assets/place-images/osm-way-170830077.jpg",
+    "alt": "Openly licensed photograph of Nebraska Orthopaedic Hospital",
+    "creator": "Billcitro",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:OrthoNebraska_Hospital_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "verifiedLocation": "Exact osm-way-170830077 link via Wikidata Q6984763 image (P18)"
+  },
+  "osm-way-185406869": {
+    "placeName": "Dr. C.C. and Mabel L. Criss Library",
+    "src": "./assets/place-images/osm-way-185406869.jpg",
+    "alt": "Openly licensed photograph of Dr. C.C. and Mabel L. Criss Library",
+    "creator": "Rerlandson",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:KahnAdditionPhoto-Exterior.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "verifiedLocation": "Exact osm-way-185406869 link via Wikidata Q5304006 image (P18)"
+  },
+  "osm-way-185570716": {
+    "placeName": "University of Nebraska at Omaha",
+    "src": "./assets/place-images/osm-way-185570716.jpg",
+    "alt": "Openly licensed photograph of University of Nebraska at Omaha",
+    "creator": "Declan M. Martin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UNO_Barbara_Weitz_Community_Engagement_Center.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-185570716 link via Wikidata Q2495890 image (P18)"
+  },
+  "osm-way-186842652": {
+    "placeName": "Clarkson College",
+    "src": "./assets/place-images/osm-way-186842652.jpg",
+    "alt": "Openly licensed photograph of Clarkson College",
+    "creator": "Procellalkaline ( talk )",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Clarkson_College.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-186842652 link via Wikidata Q5127634 image (P18)"
+  },
+  "osm-way-188161240": {
+    "placeName": "Omaha South High School",
+    "src": "./assets/place-images/osm-way-188161240.jpg",
+    "alt": "Openly licensed photograph of Omaha South High School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_South_High_School_from_SW_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-188161240 link via Wikidata Q7089453 image (P18)"
+  },
+  "osm-way-240974604": {
+    "placeName": "Douglas County Courthouse",
+    "src": "./assets/place-images/osm-way-240974604.jpg",
+    "alt": "Openly licensed photograph of Douglas County Courthouse",
+    "creator": "Tony Webster from Minneapolis, Minnesota, United States (c) 2018 Tony Webster tony@tonywebster.com +1 (202) 930-9200",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Douglas_County_Court_House,_Omaha,_Nebraska_(43349453600).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "verifiedLocation": "Exact osm-way-240974604 link via Wikidata Q5301362 image (P18)"
+  },
+  "osm-way-256728812": {
+    "placeName": "Roman L. Hruska Federal Courthouse",
+    "src": "./assets/place-images/osm-way-256728812.jpg",
+    "alt": "Openly licensed photograph of Roman L. Hruska Federal Courthouse",
+    "creator": "JonClee86",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roman_L._Hruska_Federal_Courthouse.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "verifiedLocation": "Exact osm-way-256728812 link via Wikidata Q7362060 image (P18)"
+  },
+  "osm-way-256733804": {
+    "placeName": "Trinity Cathedral",
+    "src": "./assets/place-images/osm-way-256733804.jpg",
+    "alt": "Openly licensed photograph of Trinity Cathedral",
+    "creator": "JonClee86 at en.wikipedia",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trinity_Cathedral;_Omaha,_Nebraska.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "verifiedLocation": "Exact osm-way-256733804 link via Wikidata Q7842606 image (P18)"
+  },
+  "osm-way-262614814": {
+    "placeName": "Orpheum Theater",
+    "src": "./assets/place-images/osm-way-262614814.jpg",
+    "alt": "Openly licensed photograph of Orpheum Theater",
+    "creator": "JonClee86",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:City_National_Bank_Building,_Omaha,_Nebraska_041.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "verifiedLocation": "Exact osm-way-262614814 link via Wikidata Q5184015 image (P18)"
+  },
+  "osm-way-311472396": {
+    "placeName": "Creighton Preparatory School",
+    "src": "./assets/place-images/osm-way-311472396.jpg",
+    "alt": "Openly licensed photograph of Creighton Preparatory School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Creighton_Prep_(Omaha)_from_W_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-311472396 link via Wikidata Q5184017 image (P18)"
+  },
+  "osm-way-318369307": {
+    "placeName": "Duchesne Academy of the Sacred Heart",
+    "src": "./assets/place-images/osm-way-318369307.jpg",
+    "alt": "Openly licensed photograph of Duchesne Academy of the Sacred Heart",
+    "creator": "Jedikaiti",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duchesne_Entrance.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "verifiedLocation": "Exact osm-way-318369307 link via Wikidata Q5311269 image (P18)"
+  },
+  "osm-way-351764149": {
+    "placeName": "Saint John?? Church",
+    "src": "./assets/place-images/osm-way-351764149.jpg",
+    "alt": "Openly licensed photograph of Saint John?? Church",
+    "creator": "Troy Johnson from USA",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CreightonUniv_Church.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "verifiedLocation": "Exact osm-way-351764149 link via Wikidata Q7588802 image (P18)"
+  },
+  "osm-way-396671568": {
+    "placeName": "Bellevue University",
+    "src": "./assets/place-images/osm-way-396671568.jpg",
+    "alt": "Openly licensed photograph of Bellevue University",
+    "creator": "Jared Winkler",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bellevue_University_4.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "verifiedLocation": "Exact osm-way-396671568 link via Wikidata Q4883967 image (P18)"
+  },
+  "osm-way-403025925": {
+    "placeName": "Boys Town Music Hall",
+    "src": "./assets/place-images/osm-way-403025925.jpg",
+    "alt": "Openly licensed photograph of Boys Town Music Hall",
+    "creator": "Declan M Martin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boys_Town_Music_Hall_west.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-403025925 link via Wikidata Q66817787 image (P18)"
+  },
+  "osm-way-405964975": {
+    "placeName": "First Unitarian Church of Omaha",
+    "src": "./assets/place-images/osm-way-405964975.jpg",
+    "alt": "Openly licensed photograph of First Unitarian Church of Omaha",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:First_Unitarian_Church_of_Omaha_from_SE.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-405964975 link via Wikidata Q5453952 image (P18)"
+  },
+  "osm-way-406338202": {
+    "placeName": "Hanscom Park United Methodist Church",
+    "src": "./assets/place-images/osm-way-406338202.jpg",
+    "alt": "Openly licensed photograph of Hanscom Park United Methodist Church",
+    "creator": "Jared Winkler",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_Hanscom_Park_UMC.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "verifiedLocation": "Exact osm-way-406338202 link via Wikidata Q5650987 image (P18)"
+  },
+  "osm-way-406891190": {
+    "placeName": "Westside High School",
+    "src": "./assets/place-images/osm-way-406891190.jpg",
+    "alt": "Openly licensed photograph of Westside High School",
+    "creator": "Westside Foudation",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:WestsideFront.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-406891190 link via Wikidata Q7989694 image (P18)"
+  },
+  "osm-way-412301506": {
+    "placeName": "Central High School",
+    "src": "./assets/place-images/osm-way-412301506.jpg",
+    "alt": "Openly licensed photograph of Central High School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_Central_HS_from_E_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-412301506 link via Wikidata Q7089410 image (P18)"
+  },
+  "osm-way-441539004": {
+    "placeName": "Creighton Preparatory School",
+    "src": "./assets/place-images/osm-way-441539004.jpg",
+    "alt": "Openly licensed photograph of Creighton Preparatory School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Creighton_Prep_(Omaha)_from_W_1.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-441539004 link via Wikidata Q5184017 image (P18)"
+  },
+  "osm-way-448748191": {
+    "placeName": "Mason School",
+    "src": "./assets/place-images/osm-way-448748191.jpg",
+    "alt": "Openly licensed photograph of Mason School",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mason_School_Omaha_from_NE_2.JPG",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-448748191 link via Wikidata Q6783619 image (P18)"
+  },
+  "osm-way-466422403": {
+    "placeName": "Rose Blumkin Performing Arts Center",
+    "src": "./assets/place-images/osm-way-466422403.jpg",
+    "alt": "Openly licensed photograph of Rose Blumkin Performing Arts Center",
+    "creator": "JonClee86",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rose_Astro_Theater_Omaha.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "verifiedLocation": "Exact osm-way-466422403 link via Wikidata Q4811521 image (P18)"
+  },
+  "osm-way-538769066": {
+    "placeName": "Bellevue Medical Center",
+    "src": "./assets/place-images/osm-way-538769066.jpg",
+    "alt": "Openly licensed photograph of Bellevue Medical Center",
+    "creator": "midnightcomm",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bellevue_Medical_center_2014.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "verifiedLocation": "Exact osm-way-538769066 link via Wikidata Q20047287 image (P18)"
+  },
+  "osm-way-543956982": {
+    "placeName": "The Admiral",
+    "src": "./assets/place-images/osm-way-543956982.jpg",
+    "alt": "Openly licensed photograph of The Admiral",
+    "creator": "Matt Johnson",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sokol_Auditorium.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "verifiedLocation": "Exact osm-way-543956982 link via Wikidata Q7555153 image (P18)"
+  },
+  "osm-way-574226243": {
+    "placeName": "Holy Family Church",
+    "src": "./assets/place-images/osm-way-574226243.jpg",
+    "alt": "Openly licensed photograph of Holy Family Church",
+    "creator": "Ammodramus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Holy_Family_Catholic_Church_(Omaha)_1.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-574226243 link via Wikidata Q5885430 image (P18)"
+  },
+  "osm-way-578176969": {
+    "placeName": "Miller Park Elementary School",
+    "src": "./assets/place-images/osm-way-578176969.jpg",
+    "alt": "Openly licensed photograph of Miller Park Elementary School",
+    "creator": "Freechild",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MillerParkElementarySchool.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-578176969 link via Wikidata Q6859208 image (P18)"
+  },
+  "osm-way-620468591": {
+    "placeName": "Chambers Chapel",
+    "src": "./assets/place-images/osm-way-620468591.jpg",
+    "alt": "Openly licensed photograph of Chambers Chapel",
+    "creator": "Declan M Martin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chambers_Chapel_facade.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-620468591 link via Wikidata Q131149230 image (P18)"
+  },
+  "osm-way-699321314": {
+    "placeName": "Omaha World-Herald",
+    "src": "./assets/place-images/osm-way-699321314.jpg",
+    "alt": "Openly licensed photograph of Omaha World-Herald",
+    "creator": "WiinterU",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_World-Herald_Freedom_Center.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-way-699321314 link via Wikidata Q5500497 image (P18)"
+  },
+  "osm-way-1093703416": {
+    "placeName": "Dundee Dell",
+    "src": "./assets/place-images/osm-way-1093703416.jpg",
+    "alt": "Openly licensed photograph of Dundee Dell",
+    "creator": "Dmartin969",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:50th_%26_Underwood.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-1093703416 link via Wikidata Q5314813 image (P18)"
+  },
+  "osm-way-1094357742": {
+    "placeName": "Dundee Theatre",
+    "src": "./assets/place-images/osm-way-1094357742.jpg",
+    "alt": "Openly licensed photograph of Dundee Theatre",
+    "creator": "Matt Johnson",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_Dundee_Theater.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "verifiedLocation": "Exact osm-way-1094357742 link via Wikidata Q14704846 image (P18)"
+  },
+  "osm-way-1105724012": {
+    "placeName": "Steelhouse Omaha",
+    "src": "./assets/place-images/osm-way-1105724012.jpg",
+    "alt": "Openly licensed photograph of Steelhouse Omaha",
+    "creator": "Dmartin969",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steelhouse_Omaha_Sign.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-1105724012 link via Wikidata Q134992919 image (P18)"
+  },
+  "osm-way-1107387661": {
+    "placeName": "Clarkson College",
+    "src": "./assets/place-images/osm-way-1107387661.jpg",
+    "alt": "Openly licensed photograph of Clarkson College",
+    "creator": "Procellalkaline ( talk )",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Clarkson_College.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-1107387661 link via Wikidata Q5127634 image (P18)"
+  },
+  "osm-way-1378820510": {
+    "placeName": "First National Center",
+    "src": "./assets/place-images/osm-way-1378820510.jpg",
+    "alt": "Openly licensed photograph of First National Center",
+    "creator": "Sweet-pea-1981",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:First_National_Center,_Omaha.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "verifiedLocation": "Exact osm-way-1378820510 link via Wikidata Q5453421 image (P18)"
+  },
+  "osm-relation-5249876": {
+    "placeName": "Creighton University",
+    "src": "./assets/place-images/osm-relation-5249876.jpg",
+    "alt": "Openly licensed photograph of Creighton University",
+    "creator": "Bluejayscholar",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Creighton_mall_west.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "verifiedLocation": "Exact osm-relation-5249876 link via Wikidata Q770544 image (P18)"
+  },
+  "osm-relation-19435422": {
+    "placeName": "Winter Quarters Nebraska Temple",
+    "src": "./assets/place-images/osm-relation-19435422.jpg",
+    "alt": "Openly licensed photograph of Winter Quarters Nebraska Temple",
+    "creator": "w:en:User:Dannywsu",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Winter_Quarters_Temple.JPG",
+    "license": "CC BY-SA 1.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+    "verifiedLocation": "Exact osm-relation-19435422 link via Wikidata Q8026305 image (P18)"
+  },
+  "osm-relation-20052512": {
+    "placeName": "Omaha Central Library",
+    "src": "./assets/place-images/osm-relation-20052512.jpg",
+    "alt": "Openly licensed photograph of Omaha Central Library",
+    "creator": "David C. Bradley",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omaha_Central_Library_-_North_Side_-_Opening_Day_2026-04-19.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verifiedLocation": "Exact osm-relation-20052512 link via Wikidata Q133896923 image (P18)"
   }
 }
