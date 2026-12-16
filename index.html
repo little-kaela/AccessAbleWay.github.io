@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.css">
-    <link rel="stylesheet" href="styles.css?v=20261215-2">
+    <link rel="stylesheet" href="styles.css?v=20261215-3">
   </head>
   <body>
     <div class="app-shell">
@@ -119,7 +119,17 @@
               <h2 id="explore-results-title">All Omaha businesses</h2>
               <p id="explore-results-subtitle">Browse the full directory or filter by category.</p>
             </div>
-            <button class="subtle-button" data-view="map"><span aria-hidden="true">⌖</span> See community map <span aria-hidden="true">→</span></button>
+            <div class="results-actions">
+              <label class="sort-control" for="explore-sort">
+                <span>Sort businesses</span>
+                <select id="explore-sort">
+                  <option value="name-asc">Name: 0–9, A–Z</option>
+                  <option value="name-desc">Name: Z–A, 9–0</option>
+                  <option value="recommended">Recommended</option>
+                </select>
+              </label>
+              <button class="subtle-button" data-view="map"><span aria-hidden="true">⌖</span> See community map <span aria-hidden="true">→</span></button>
+            </div>
           </div>
 
           <div class="places-grid" id="explore-places-grid" aria-live="polite"></div>
@@ -274,6 +284,6 @@
     <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261215-4"></script>
+    <script src="app.js?v=20261215-5"></script>
   </body>
 </html>

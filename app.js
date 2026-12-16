@@ -7,6 +7,7 @@ const MAX_COMMUNITY_PHOTOS = 3;
 const MAX_COMMUNITY_PHOTO_BYTES = 5 * 1024 * 1024;
 const RESULTS_PAGE_SIZE = 30;
 const SEARCH_DEBOUNCE_MS = 200;
+const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const PHOTO_EXTENSIONS = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -98,6 +99,7 @@ const state = {
   reports: [],
   query: "",
   filter: "all",
+  exploreSort: "name-asc",
   searchLimit: RESULTS_PAGE_SIZE,
   exploreLimit: RESULTS_PAGE_SIZE,
   activeView: "search",
@@ -137,6 +139,7 @@ const elements = {
   distanceStatuses: [...document.querySelectorAll(".distance-status")],
   exploreResultsTitle: document.querySelector("#explore-results-title"),
   exploreResultsSubtitle: document.querySelector("#explore-results-subtitle"),
+  exploreSort: document.querySelector("#explore-sort"),
   searchResultsTitle: document.querySelector("#search-results-title"),
   searchResultsSubtitle: document.querySelector("#search-results-subtitle"),
   mapCanvas: document.querySelector("#map-canvas"),
@@ -922,6 +925,14 @@ function prioritizePlaces(places, query = "") {
   });
 }
 
+function sortExplorePlaces(places) {
+  if (state.exploreSort === "recommended") return prioritizePlaces(places);
+  const direction = state.exploreSort === "name-desc" ? -1 : 1;
+  return [...places].sort((a, b) => direction * NAME_COLLATOR.compare(a.name, b.name)
+    || NAME_COLLATOR.compare(a.address, b.address)
+    || NAME_COLLATOR.compare(a.id, b.id));
+}
+
 function renderPlaceCard(place, index, favorites = new Set()) {
   const rating = ratingsSummary(place.id);
   const favorite = favorites.has(place.id);
@@ -990,7 +1001,7 @@ function renderPlaces() {
     return;
   }
 
-  const explorePlaces = prioritizePlaces(getFilteredPlaces({ filter: state.filter }));
+  const explorePlaces = sortExplorePlaces(getFilteredPlaces({ filter: state.filter }));
   const visiblePlaces = explorePlaces.slice(0, state.exploreLimit);
   if (!explorePlaces.length) {
     elements.exploreGrid.innerHTML = `<div class="empty-state"><strong>No places match this filter</strong><p>Choose another category or show everything.</p><button class="text-button clear-filters">Clear filters <span aria-hidden="true">→</span></button></div>`;
@@ -1753,6 +1764,11 @@ elements.searchForm.addEventListener("submit", (event) => {
   elements.search.focus();
 });
 elements.distanceButtons.forEach((button) => button.addEventListener("click", toggleDistanceDisplay));
+elements.exploreSort.addEventListener("change", () => {
+  state.exploreSort = elements.exploreSort.value;
+  state.exploreLimit = RESULTS_PAGE_SIZE;
+  renderPlaces();
+});
 elements.fontSizeToggle.addEventListener("click", () => toggleFontSizePanel());
 elements.fontSizeRange.addEventListener("input", () => setTextSize(Number(elements.fontSizeRange.value)));
 elements.fontSizeReset.addEventListener("click", () => setTextSize(null));
