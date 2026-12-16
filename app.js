@@ -1040,16 +1040,15 @@ function isActiveReport(report) {
 
 function initializeCommunityMap() {
   if (mapState.community) return true;
-  if (!window.L || !window.L.markerClusterGroup) {
+  if (!window.L || !window.L.markerClusterGroup || !window.L.maplibreGL) {
     elements.mapCanvas.textContent = "The interactive map could not load. Check your internet connection and reload.";
     showToast("The map service could not be loaded.");
     return false;
   }
 
   mapState.community = window.L.map(elements.mapCanvas, { scrollWheelZoom: false }).setView([41.2565, -95.9345], 12);
-  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  window.L.maplibreGL({
+    style: "https://tiles.openfreemap.org/styles/liberty",
   }).addTo(mapState.community);
   mapState.placeMarkers = window.L.markerClusterGroup({
     chunkedLoading: true,
