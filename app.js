@@ -140,6 +140,7 @@ const elements = {
   exploreResultsTitle: document.querySelector("#explore-results-title"),
   exploreResultsSubtitle: document.querySelector("#explore-results-subtitle"),
   exploreSort: document.querySelector("#explore-sort"),
+  directoryPreviewNotice: document.querySelector("#directory-preview-notice"),
   searchResultsTitle: document.querySelector("#search-results-title"),
   searchResultsSubtitle: document.querySelector("#search-results-subtitle"),
   mapCanvas: document.querySelector("#map-canvas"),
@@ -296,7 +297,11 @@ async function loadPlaces() {
   } catch (error) {
     console.error("Could not load the Omaha places directory.", error);
     state.places = FALLBACK_PLACES;
-    showToast("Showing a small starter list; run the app with its local CSV to browse the full directory.");
+    const isFilePreview = window.location.protocol === "file:";
+    elements.directoryPreviewNotice.hidden = !isFilePreview;
+    showToast(isFilePreview
+      ? "Open the published website to browse the full directory. This file preview shows six starter businesses."
+      : "The full directory could not load. Showing six starter businesses.");
   }
   renderPlaces();
   renderMap();
@@ -926,7 +931,6 @@ function prioritizePlaces(places, query = "") {
 }
 
 function sortExplorePlaces(places) {
-  if (state.exploreSort === "recommended") return prioritizePlaces(places);
   const direction = state.exploreSort === "name-desc" ? -1 : 1;
   return [...places].sort((a, b) => direction * NAME_COLLATOR.compare(a.name, b.name)
     || NAME_COLLATOR.compare(a.address, b.address)

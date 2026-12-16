@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.css">
-    <link rel="stylesheet" href="styles.css?v=20261215-3">
+    <link rel="stylesheet" href="styles.css?v=20261216-1">
   </head>
   <body>
     <div class="app-shell">
@@ -123,15 +123,18 @@
               <label class="sort-control" for="explore-sort">
                 <span>Sort businesses</span>
                 <select id="explore-sort">
-                  <option value="name-asc">Name: 0–9, A–Z</option>
-                  <option value="name-desc">Name: Z–A, 9–0</option>
-                  <option value="recommended">Recommended</option>
+                  <option value="name-asc">A–Z</option>
+                  <option value="name-desc">Z–A</option>
                 </select>
               </label>
               <button class="subtle-button" data-view="map"><span aria-hidden="true">⌖</span> See community map <span aria-hidden="true">→</span></button>
             </div>
           </div>
 
+          <div class="data-note directory-preview-notice" id="directory-preview-notice" role="status" hidden>
+            <span aria-hidden="true">ⓘ</span>
+            <span>This file preview can only show six starter businesses because browsers block the directory CSV. <a href="https://little-kaela.github.io/AccessAbleWay.github.io/">Open the published website to browse all 5,097 businesses.</a></span>
+          </div>
           <div class="places-grid" id="explore-places-grid" aria-live="polite"></div>
           <div class="data-note"><span aria-hidden="true">ⓘ</span><span>Accessibility details and community reports can be incomplete or out of date. Confirm directly with a venue before visiting.</span></div>
         </section>
@@ -284,6 +287,6 @@
     <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261215-5"></script>
+    <script src="app.js?v=20261216-1"></script>
   </body>
 </html>
