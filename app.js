@@ -1046,7 +1046,11 @@ function initializeCommunityMap() {
     return false;
   }
 
-  mapState.community = window.L.map(elements.mapCanvas, { scrollWheelZoom: false }).setView([41.2565, -95.9345], 12);
+  mapState.community = window.L.map(elements.mapCanvas, {
+    scrollWheelZoom: false,
+    minZoom: 1,
+    maxZoom: 20,
+  }).setView([41.2565, -95.9345], 12);
   window.L.maplibreGL({
     style: "https://tiles.openfreemap.org/styles/liberty",
   }).addTo(mapState.community);
