@@ -5,16 +5,18 @@ create table if not exists public.ratings (
   note text not null default '' check (char_length(note) <= 240),
   photo_paths text[] not null default '{}' check (cardinality(photo_paths) <= 3),
   features text[] not null default '{}' check (
-    cardinality(features) <= 8
+    cardinality(features) <= 10
     and features <@ array[
-      'Step-free entrance',
-      'Wheelchair ramp',
-      'Accessible restroom',
-      'Accessible parking',
-      'Automatic door',
-      'Elevator',
-      'Wide aisles',
-      'Wheelchair seating'
+      'Assistive listening',
+      'Captions available',
+      'ASL interpreting',
+      'Braille or tactile signage',
+      'Large-print materials',
+      'Sensory-friendly hours',
+      'Quiet or low-sensory space',
+      'Audio description',
+      'Service-animal relief area',
+      'Mobility-device loan'
     ]
   ),
   ramp_required text check (ramp_required in ('yes', 'no', 'not_sure')),
@@ -37,16 +39,56 @@ alter table public.ratings
 
 alter table public.ratings
   add column if not exists features text[] not null default '{}' check (
-    cardinality(features) <= 8
+    cardinality(features) <= 10
     and features <@ array[
-      'Step-free entrance',
-      'Wheelchair ramp',
-      'Accessible restroom',
-      'Accessible parking',
-      'Automatic door',
-      'Elevator',
-      'Wide aisles',
-      'Wheelchair seating'
+      'Assistive listening',
+      'Captions available',
+      'ASL interpreting',
+      'Braille or tactile signage',
+      'Large-print materials',
+      'Sensory-friendly hours',
+      'Quiet or low-sensory space',
+      'Audio description',
+      'Service-animal relief area',
+      'Mobility-device loan'
+    ]
+  );
+
+-- Replace the retired physical-access tags with features not scored by the checklist.
+-- Existing retired values are removed because the checklist now reports those details.
+update public.ratings
+set features = coalesce((
+  select array_agg(feature order by position)
+  from unnest(features) with ordinality as selected(feature, position)
+  where feature = any(array[
+    'Assistive listening',
+    'Captions available',
+    'ASL interpreting',
+    'Braille or tactile signage',
+    'Large-print materials',
+    'Sensory-friendly hours',
+    'Quiet or low-sensory space',
+    'Audio description',
+    'Service-animal relief area',
+    'Mobility-device loan'
+  ])
+), '{}'::text[]);
+
+alter table public.ratings drop constraint if exists ratings_features_check;
+alter table public.ratings
+  add constraint ratings_features_check check (
+    cardinality(features) <= 10
+    and features <@ array[
+      'Assistive listening',
+      'Captions available',
+      'ASL interpreting',
+      'Braille or tactile signage',
+      'Large-print materials',
+      'Sensory-friendly hours',
+      'Quiet or low-sensory space',
+      'Audio description',
+      'Service-animal relief area',
+      'Mobility-device loan'
     ]
   );
 
@@ -111,16 +153,18 @@ create policy "Anyone can submit valid ratings"
     and char_length(note) <= 240
     and length(btrim(place_id)) > 0
     and cardinality(photo_paths) <= 3
-    and cardinality(features) <= 8
+    and cardinality(features) <= 10
     and features <@ array[
-      'Step-free entrance',
-      'Wheelchair ramp',
-      'Accessible restroom',
-      'Accessible parking',
-      'Automatic door',
-      'Elevator',
-      'Wide aisles',
-      'Wheelchair seating'
+      'Assistive listening',
+      'Captions available',
+      'ASL interpreting',
+      'Braille or tactile signage',
+      'Large-print materials',
+      'Sensory-friendly hours',
+      'Quiet or low-sensory space',
+      'Audio description',
+      'Service-animal relief area',
+      'Mobility-device loan'
     ]
     and ramp_required in ('yes', 'no', 'not_sure')
     and (

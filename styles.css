@@ -147,6 +147,7 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 .place-art::after { width: 122px; height: 122px; left: 28px; bottom: -96px; border: 1px solid rgba(255,255,255,.42); }
 .place-art.has-photo::before, .place-art.has-photo::after { display: none; }
 .place-card-image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.place-card-image.backup-thumbnail { object-position: center; }
 .place-art.tone-0 { background: linear-gradient(135deg,var(--green-pale),var(--green)); }
 .place-art.tone-1 { background: linear-gradient(135deg,var(--blue-pale),var(--green-pale)); }
 .place-art.tone-2 { background: linear-gradient(135deg,var(--purple-soft),var(--blue-pale)); }
@@ -168,6 +169,9 @@ h1, h2 { font-family: Inter, "Segoe UI", sans-serif; }
 .star-filled { position: absolute; inset: 0 auto 0 0; width: var(--star-fill); overflow: hidden; color: #b76b16; white-space: nowrap; }
 .star-value { font-variant-numeric: tabular-nums; }
 .place-address { overflow: hidden; margin: 5px 0 10px; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.access-feature-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 10px; padding: 0; list-style: none; }
+.access-feature-tags li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border: 1px solid var(--blue-pale); border-radius: 999px; background: var(--blue-pale); color: var(--blue-dark); font-size: 8px; font-weight: 700; line-height: 1.25; }
+.access-feature-tags li span { display: inline-grid; min-width: 16px; height: 16px; place-items: center; border-radius: 50%; background: var(--white); font-size: 8px; }
 .place-contact-lines { display: grid; gap: 5px; margin: 0 0 10px; }
 .place-contact-lines > div { display: grid; grid-template-columns: 54px minmax(0,1fr); gap: 7px; align-items: baseline; }
 .place-contact-lines > div > span:first-child { color: var(--muted); font-size: 8px; font-weight: 700; }
@@ -318,6 +322,9 @@ dialog.app-dialog::backdrop { z-index: 999; }
 .business-section-title { margin: 12px 0 8px; font-size: 15px; }
 .feature-empty, .feature-disclaimer { margin: 4px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .feature-disclaimer { margin-top: 8px; }
+.community-feature-section { margin: 12px 0; }
+.rating-feature-tags { margin-top: 8px; }
+.rating-feature-tags > strong { font-size: 10px; }
 .business-ratings { min-width: 0; padding: 0 14px 14px; border: 1px solid var(--faint); }
 .business-ratings > .business-section-title { margin: 0 -14px 5px; padding: 8px 14px; border-bottom: 1px solid var(--green-pale); text-align: center; }
 .business-review-list { max-height: 215px; overflow-y: auto; }
@@ -339,6 +346,13 @@ dialog.app-dialog::backdrop { z-index: 999; }
 .assessment-option input { margin: 0; accent-color: var(--green-dark); }
 .conditional-question { margin-left: 16px; }
 .conditional-question[hidden] { display: none; }
+.feature-tag-picker { min-width: 0; margin: 13px 0; padding: 10px 11px 11px; border: 1px solid var(--blue-pale); border-radius: 7px; background: rgba(222,236,250,.35); }
+.feature-tag-picker legend { padding: 0 4px; font-weight: 700; }
+.feature-tag-picker > p { margin: 0 0 9px; color: var(--muted); line-height: 1.45; }
+.feature-tag-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.review-form .feature-tag-options label { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; margin: 0; padding: 6px 9px; border: 1px solid var(--blue-pale); border-radius: 999px; background: var(--white); font-size: 10px; font-weight: 600; cursor: pointer; }
+.feature-tag-options label:has(input:checked) { border-color: var(--blue-dark); background: var(--blue-pale); color: var(--blue-dark); }
+.feature-tag-options input { margin: 0; accent-color: var(--blue-dark); }
 .review-form textarea { width: 100%; padding: 9px; border: 1px solid var(--green-pale); border-radius: 6px; resize: vertical; font-size: 10px; }
 .review-form .photo-upload { margin-top: 8px; }
 .review-form .photo-upload label { margin: 0; }
@@ -443,6 +457,8 @@ dialog.app-dialog::backdrop { z-index: 999; }
   .place-info h3 { font-size: 17px; }
   .rating-mini { font-size: 14px; }
   .place-address { font-size: 16px; }
+  .access-feature-tags li { padding: 6px 9px; font-size: 13px; }
+  .access-feature-tags li span { font-size: 11px; }
   .place-meta { flex-wrap: wrap; }
   .place-distance { font-size: 13px; }
   .access-badge { max-width: 100%; font-size: 13px; }
@@ -497,6 +513,7 @@ dialog.app-dialog::backdrop { z-index: 999; }
   .review-form h3 { font-size: 18px; }
   .review-form label { font-size: 16px; }
   .review-form textarea { font-size: 16px; }
+  .review-form .feature-tag-options label { min-height: 44px; font-size: 14px; }
   .review-form .photo-upload label { font-size: 16px; }
   .review-form .photo-upload input[type="file"] { font-size: 16px; }
   .review-form .photo-upload input::file-selector-button { min-height: 44px; padding: 8px 14px; font-size: 16px; }

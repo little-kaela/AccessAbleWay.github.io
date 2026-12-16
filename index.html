@@ -94,10 +94,10 @@
           </div>
 
           <div class="distance-control">
-            <button class="outline-button" id="distance-button" type="button" aria-pressed="false">
-              <span aria-hidden="true">⌖</span><span id="distance-button-label">Show distance from me</span>
+            <button class="outline-button" id="distance-button" data-distance-toggle type="button" aria-pressed="false">
+              <span aria-hidden="true">⌖</span><span class="distance-button-label">Show distance from me</span>
             </button>
-            <span id="distance-status" role="status" aria-live="polite">Your location is used only to calculate distances on this page and isn’t saved.</span>
+            <span class="distance-status" role="status" aria-live="polite">Your location is used only to calculate distances on this page and isn’t saved.</span>
           </div>
 
           <div class="quick-filters" aria-label="Filter places">
@@ -141,6 +141,13 @@
             </div>
             <button class="primary-button search-action" id="search-button" type="submit"><span aria-hidden="true">⌕</span><span>Find a place</span></button>
           </form>
+
+          <div class="distance-control">
+            <button class="outline-button" id="search-distance-button" data-distance-toggle type="button" aria-pressed="false">
+              <span aria-hidden="true">⌖</span><span class="distance-button-label">Show distance from me</span>
+            </button>
+            <span class="distance-status" role="status" aria-live="polite">Your location is used only to calculate distances on this page and isn’t saved.</span>
+          </div>
 
           <div class="section-heading results-heading">
             <div>
