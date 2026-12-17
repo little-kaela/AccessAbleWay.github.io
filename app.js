@@ -101,6 +101,7 @@ const state = {
   filter: "all",
   exploreSort: "name-asc",
   exploreNumberSort: "number-asc",
+  exploreSortMode: "letter",
   searchLimit: RESULTS_PAGE_SIZE,
   exploreLimit: RESULTS_PAGE_SIZE,
   activeView: "search",
@@ -938,7 +939,10 @@ function sortExplorePlaces(places) {
   return [...places].sort((a, b) => {
     const aStartsWithNumber = /^\s*\d/.test(a.name);
     const bStartsWithNumber = /^\s*\d/.test(b.name);
-    if (aStartsWithNumber !== bStartsWithNumber) return aStartsWithNumber ? -1 : 1;
+    if (aStartsWithNumber !== bStartsWithNumber) {
+      const numbersFirst = state.exploreSortMode === "number";
+      return aStartsWithNumber === numbersFirst ? -1 : 1;
+    }
     const direction = aStartsWithNumber ? numberDirection : letterDirection;
     return direction * NAME_COLLATOR.compare(a.name, b.name)
       || NAME_COLLATOR.compare(a.address, b.address)
@@ -1778,12 +1782,18 @@ elements.searchForm.addEventListener("submit", (event) => {
 });
 elements.distanceButtons.forEach((button) => button.addEventListener("click", toggleDistanceDisplay));
 elements.exploreSort.addEventListener("change", () => {
+  if (!elements.exploreSort.value) return;
   state.exploreSort = elements.exploreSort.value;
+  state.exploreSortMode = "letter";
+  elements.exploreNumberSort.value = "";
   state.exploreLimit = RESULTS_PAGE_SIZE;
   renderPlaces();
 });
 elements.exploreNumberSort.addEventListener("change", () => {
+  if (!elements.exploreNumberSort.value) return;
   state.exploreNumberSort = elements.exploreNumberSort.value;
+  state.exploreSortMode = "number";
+  elements.exploreSort.value = "";
   state.exploreLimit = RESULTS_PAGE_SIZE;
   renderPlaces();
 });

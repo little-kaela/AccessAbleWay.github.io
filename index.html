@@ -123,13 +123,15 @@
               <label class="sort-control" for="explore-sort">
                 <span>Letter order</span>
                 <select id="explore-sort">
-                  <option value="name-asc">A–Z</option>
+                  <option value="" disabled>Choose…</option>
+                  <option value="name-asc" selected>A–Z</option>
                   <option value="name-desc">Z–A</option>
                 </select>
               </label>
               <label class="sort-control" for="explore-number-sort">
                 <span>Number order</span>
                 <select id="explore-number-sort">
+                  <option value="" selected disabled>Choose…</option>
                   <option value="number-asc">0–9</option>
                   <option value="number-desc">9–0</option>
                 </select>
@@ -294,6 +296,6 @@
     <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261216-2"></script>
+    <script src="app.js?v=20261216-3"></script>
   </body>
 </html>
