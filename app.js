@@ -453,7 +453,7 @@ function normalizeAccessFeatures(features, limit = MAX_STORED_ACCESS_FEATURES) {
 
 function parseMobilityAccessFeatures(value) {
   const entered = String(value || "")
-    .split(/[\n,]+/)
+    .split(/\n+/)
     .map(normalizeAccessFeature)
     .filter(Boolean);
   const tooLong = entered.find((feature) => feature.length > MAX_ACCESS_FEATURE_LENGTH);
@@ -467,6 +467,68 @@ function parseMobilityAccessFeatures(value) {
     return null;
   }
   return features;
+}
+
+function mobilityFeaturesFromEditor(form) {
+  const storedValue = form?.querySelector('input[name="features_text"]')?.value || "";
+  return normalizeAccessFeatures(storedValue.split("\n"), MAX_MOBILITY_ACCESS_FEATURES);
+}
+
+function updateMobilityFeatureEditor(form, features) {
+  if (!form) return;
+  const normalized = normalizeAccessFeatures(features, MAX_MOBILITY_ACCESS_FEATURES);
+  const hiddenInput = form.querySelector('input[name="features_text"]');
+  const addButton = form.querySelector(".mobility-feature-add");
+  const tagList = form.querySelector(".mobility-feature-editor-tags");
+  const count = form.querySelector(".mobility-feature-count");
+  if (hiddenInput) hiddenInput.value = normalized.join("\n");
+  if (tagList) {
+    tagList.replaceChildren(...normalized.map((feature, index) => {
+      const item = document.createElement("li");
+      const text = document.createElement("span");
+      const removeButton = document.createElement("button");
+      text.textContent = feature;
+      removeButton.type = "button";
+      removeButton.className = "mobility-feature-remove";
+      removeButton.dataset.featureIndex = String(index);
+      removeButton.setAttribute("aria-label", `Remove ${feature}`);
+      removeButton.textContent = "×";
+      item.append(text, removeButton);
+      return item;
+    }));
+    tagList.hidden = normalized.length === 0;
+  }
+  if (count) count.textContent = `${normalized.length} of ${MAX_MOBILITY_ACCESS_FEATURES} tags added`;
+  const atLimit = normalized.length >= MAX_MOBILITY_ACCESS_FEATURES;
+  if (addButton) addButton.disabled = atLimit;
+}
+
+function addMobilityFeaturesFromInput(form, { focusInput = true, requireValue = false } = {}) {
+  const input = form?.querySelector(".mobility-feature-input");
+  if (!input) return true;
+  if (!normalizeAccessFeature(input.value)) {
+    if (requireValue) showToast("Type a mobility feature to add.");
+    if (focusInput) input.focus();
+    return true;
+  }
+  const candidates = parseMobilityAccessFeatures(input.value);
+  if (candidates === null) {
+    if (focusInput) input.focus();
+    return false;
+  }
+  if (!candidates.length) return true;
+  const existing = mobilityFeaturesFromEditor(form);
+  const features = normalizeAccessFeatures([...existing, ...candidates], Number.POSITIVE_INFINITY);
+  if (features.length > MAX_MOBILITY_ACCESS_FEATURES) {
+    showToast(`Add up to ${MAX_MOBILITY_ACCESS_FEATURES} mobility accessibility features.`);
+    if (focusInput) input.focus();
+    return false;
+  }
+  if (features.length === existing.length) showToast("That mobility feature is already added.");
+  updateMobilityFeatureEditor(form, features);
+  input.value = "";
+  if (focusInput) input.focus();
+  return true;
 }
 
 function normalizedWebsiteUrl(value) {
@@ -698,9 +760,15 @@ function renderFeatureTagPicker() {
   return `
     <fieldset class="feature-tag-picker">
       <legend>Mobility accessibility features <span class="optional">(optional)</span></legend>
-      <p id="mobility-features-help">Add mobility features you observed that are not already covered by the rating questions. Separate multiple features with commas or new lines. Up to ${MAX_MOBILITY_ACCESS_FEATURES} features, ${MAX_ACCESS_FEATURE_LENGTH} characters each. Do not include personal information.</p>
-      <label for="review-mobility-features">Mobility features observed</label>
-      <textarea id="review-mobility-features" name="features_text" rows="3" maxlength="500" aria-describedby="mobility-features-help" placeholder="Example: Adjustable-height table, cane holder"></textarea>
+      <p id="mobility-features-help">Type a mobility feature you observed that is not already covered by the rating questions, then press Enter or Add tag. Add up to ${MAX_MOBILITY_ACCESS_FEATURES} tags, ${MAX_ACCESS_FEATURE_LENGTH} characters each. Do not include personal information.</p>
+      <label for="review-mobility-feature-input">Add a mobility feature</label>
+      <div class="mobility-feature-entry">
+        <input class="mobility-feature-input" id="review-mobility-feature-input" type="text" maxlength="${MAX_ACCESS_FEATURE_LENGTH}" autocomplete="off" enterkeyhint="done" aria-describedby="mobility-features-help mobility-feature-count" placeholder="Example: Adjustable-height table">
+        <button class="mobility-feature-add" type="button" aria-controls="review-mobility-feature-tags"><span aria-hidden="true">＋</span> Add tag</button>
+      </div>
+      <input id="review-mobility-features" name="features_text" type="hidden" value="">
+      <ul class="mobility-feature-editor-tags" id="review-mobility-feature-tags" aria-label="Mobility features added" hidden></ul>
+      <p class="mobility-feature-count" id="mobility-feature-count" role="status" aria-live="polite" aria-atomic="true">0 of ${MAX_MOBILITY_ACCESS_FEATURES} tags added</p>
     </fieldset>`;
 }
 
@@ -1911,6 +1979,29 @@ elements.detailContent.addEventListener("change", (event) => {
   form.querySelector(".assessment-live-warning").hidden = !rampMissing && !elevatorMissing;
 });
 elements.detailContent.addEventListener("click", (event) => {
+  const addButton = event.target.closest(".mobility-feature-add");
+  if (addButton) {
+    addMobilityFeaturesFromInput(addButton.closest("form"), { requireValue: true });
+    return;
+  }
+  const removeButton = event.target.closest(".mobility-feature-remove");
+  if (!removeButton) return;
+  const form = removeButton.closest("form");
+  const features = mobilityFeaturesFromEditor(form);
+  const featureIndex = Number.parseInt(removeButton.dataset.featureIndex, 10);
+  if (!Number.isInteger(featureIndex) || featureIndex < 0 || featureIndex >= features.length) return;
+  features.splice(featureIndex, 1);
+  updateMobilityFeatureEditor(form, features);
+  const remainingRemoveButtons = [...form.querySelectorAll(".mobility-feature-remove")];
+  (remainingRemoveButtons[Math.min(featureIndex, remainingRemoveButtons.length - 1)]
+    || form.querySelector(".mobility-feature-input"))?.focus();
+});
+elements.detailContent.addEventListener("keydown", (event) => {
+  if (!event.target.matches(".mobility-feature-input") || event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  addMobilityFeaturesFromInput(event.target.closest("form"), { requireValue: true });
+});
+elements.detailContent.addEventListener("click", (event) => {
   const button = event.target.closest(".rate-business-open");
   if (!button) return;
   const form = elements.detailContent.querySelector("#review-form");
@@ -1923,6 +2014,7 @@ elements.detailContent.addEventListener("click", (event) => {
 elements.detailContent.addEventListener("submit", (event) => {
   if (event.target.id !== "review-form") return;
   event.preventDefault();
+  if (!addMobilityFeaturesFromInput(event.target, { focusInput: false })) return;
   const formData = new FormData(event.target);
   const getAnswer = (name) => {
     const answer = formData.get(name);

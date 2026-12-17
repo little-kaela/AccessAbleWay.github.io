@@ -356,6 +356,20 @@ dialog.app-dialog::backdrop { z-index: 999; }
 .feature-tag-picker { min-width: 0; margin: 13px 0; padding: 10px 11px 11px; border: 1px solid var(--blue-pale); border-radius: 7px; background: rgba(222,236,250,.35); }
 .feature-tag-picker legend { padding: 0 4px; font-weight: 700; }
 .feature-tag-picker > p { margin: 0 0 9px; color: var(--muted); line-height: 1.45; }
+.mobility-feature-entry { display: flex; align-items: stretch; gap: 7px; }
+.review-form .mobility-feature-entry input { min-width: 0; flex: 1; padding: 9px; border: 1px solid var(--blue-pale); border-radius: 7px; background: var(--white); font-size: 10px; }
+.mobility-feature-add { display: inline-flex; min-height: 38px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 4px; padding: 0 12px; border: 1px solid var(--blue-dark); border-radius: 999px; background: var(--blue-dark); color: var(--white); font-size: 10px; font-weight: 800; cursor: pointer; }
+.mobility-feature-add:hover { background: var(--green-dark); }
+.mobility-feature-add:disabled { opacity: .55; cursor: not-allowed; }
+.mobility-feature-editor-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 7px; padding: 0; list-style: none; }
+.mobility-feature-editor-tags[hidden] { display: none; }
+.mobility-feature-editor-tags li { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; padding: 4px 5px 4px 10px; border: 1px solid var(--blue); border-radius: 999px; background: var(--blue-pale); color: var(--blue-dark); overflow-wrap: anywhere; font-size: 10px; font-weight: 800; line-height: 1.25; }
+.mobility-feature-editor-tags li:nth-child(3n + 2) { border-color: var(--green); background: var(--green-pale); color: var(--green-dark); }
+.mobility-feature-editor-tags li:nth-child(3n) { border-color: #c7aeca; background: var(--purple-soft); color: var(--ink); }
+.mobility-feature-editor-tags li > span { min-width: 0; }
+.mobility-feature-remove { display: inline-grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: rgba(246,247,235,.85); color: inherit; font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer; }
+.mobility-feature-remove:hover { background: var(--white); transform: scale(1.05); }
+.feature-tag-picker > .mobility-feature-count { margin: 7px 0 0; font-size: 9px; font-weight: 700; }
 .review-form textarea { width: 100%; padding: 9px; border: 1px solid var(--green-pale); border-radius: 6px; resize: vertical; font-size: 10px; }
 .review-form .photo-upload { margin-top: 8px; }
 .review-form .photo-upload label { margin: 0; }
@@ -518,6 +532,12 @@ dialog.app-dialog::backdrop { z-index: 999; }
   .detail-disclaimer { font-size: 16px; }
   .review-form h3 { font-size: 18px; }
   .review-form label { font-size: 16px; }
+  .mobility-feature-entry { align-items: stretch; flex-direction: column; }
+  .review-form .mobility-feature-entry input { min-height: 44px; font-size: 16px; }
+  .mobility-feature-add { min-height: 44px; font-size: 16px; }
+  .mobility-feature-editor-tags li { width: 100%; justify-content: space-between; padding-left: 12px; font-size: 14px; }
+  .mobility-feature-remove { width: 44px; height: 44px; flex-basis: 44px; font-size: 22px; }
+  .feature-tag-picker > .mobility-feature-count { font-size: 14px; }
   .review-form textarea { font-size: 16px; }
   .review-form .photo-upload label { font-size: 16px; }
   .review-form .photo-upload input[type="file"] { font-size: 16px; }
