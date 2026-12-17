@@ -100,6 +100,7 @@ const state = {
   query: "",
   filter: "all",
   exploreSort: "name-asc",
+  exploreNumberSort: "number-asc",
   searchLimit: RESULTS_PAGE_SIZE,
   exploreLimit: RESULTS_PAGE_SIZE,
   activeView: "search",
@@ -140,6 +141,7 @@ const elements = {
   exploreResultsTitle: document.querySelector("#explore-results-title"),
   exploreResultsSubtitle: document.querySelector("#explore-results-subtitle"),
   exploreSort: document.querySelector("#explore-sort"),
+  exploreNumberSort: document.querySelector("#explore-number-sort"),
   directoryPreviewNotice: document.querySelector("#directory-preview-notice"),
   searchResultsTitle: document.querySelector("#search-results-title"),
   searchResultsSubtitle: document.querySelector("#search-results-subtitle"),
@@ -931,10 +933,17 @@ function prioritizePlaces(places, query = "") {
 }
 
 function sortExplorePlaces(places) {
-  const direction = state.exploreSort === "name-desc" ? -1 : 1;
-  return [...places].sort((a, b) => direction * NAME_COLLATOR.compare(a.name, b.name)
-    || NAME_COLLATOR.compare(a.address, b.address)
-    || NAME_COLLATOR.compare(a.id, b.id));
+  const letterDirection = state.exploreSort === "name-desc" ? -1 : 1;
+  const numberDirection = state.exploreNumberSort === "number-desc" ? -1 : 1;
+  return [...places].sort((a, b) => {
+    const aStartsWithNumber = /^\s*\d/.test(a.name);
+    const bStartsWithNumber = /^\s*\d/.test(b.name);
+    if (aStartsWithNumber !== bStartsWithNumber) return aStartsWithNumber ? -1 : 1;
+    const direction = aStartsWithNumber ? numberDirection : letterDirection;
+    return direction * NAME_COLLATOR.compare(a.name, b.name)
+      || NAME_COLLATOR.compare(a.address, b.address)
+      || NAME_COLLATOR.compare(a.id, b.id);
+  });
 }
 
 function renderPlaceCard(place, index, favorites = new Set()) {
@@ -1770,6 +1779,11 @@ elements.searchForm.addEventListener("submit", (event) => {
 elements.distanceButtons.forEach((button) => button.addEventListener("click", toggleDistanceDisplay));
 elements.exploreSort.addEventListener("change", () => {
   state.exploreSort = elements.exploreSort.value;
+  state.exploreLimit = RESULTS_PAGE_SIZE;
+  renderPlaces();
+});
+elements.exploreNumberSort.addEventListener("change", () => {
+  state.exploreNumberSort = elements.exploreNumberSort.value;
   state.exploreLimit = RESULTS_PAGE_SIZE;
   renderPlaces();
 });
