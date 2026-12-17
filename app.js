@@ -24,7 +24,7 @@ const DIRECT_ACCESS_ITEMS = [
   { field: "rest_areas", label: "Areas to sit and rest", weight: 5 },
   { field: "automatic_doors", label: "Automatic doors", weight: 20 },
 ];
-const MAX_OTHER_ACCESS_FEATURES = 8;
+const MAX_MOBILITY_ACCESS_FEATURES = 8;
 const MAX_STORED_ACCESS_FEATURES = 11;
 const MAX_ACCESS_FEATURE_LENGTH = 60;
 const ACCESS_ANSWER_LABELS = {
@@ -451,19 +451,19 @@ function normalizeAccessFeatures(features, limit = MAX_STORED_ACCESS_FEATURES) {
   return normalized;
 }
 
-function parseOtherAccessFeatures(value) {
+function parseMobilityAccessFeatures(value) {
   const entered = String(value || "")
     .split(/[\n,]+/)
     .map(normalizeAccessFeature)
     .filter(Boolean);
   const tooLong = entered.find((feature) => feature.length > MAX_ACCESS_FEATURE_LENGTH);
   if (tooLong) {
-    showToast(`Each accessibility feature must be ${MAX_ACCESS_FEATURE_LENGTH} characters or fewer.`);
+    showToast(`Each mobility accessibility feature must be ${MAX_ACCESS_FEATURE_LENGTH} characters or fewer.`);
     return null;
   }
   const features = normalizeAccessFeatures(entered, Number.POSITIVE_INFINITY);
-  if (features.length > MAX_OTHER_ACCESS_FEATURES) {
-    showToast(`Add up to ${MAX_OTHER_ACCESS_FEATURES} other accessibility features.`);
+  if (features.length > MAX_MOBILITY_ACCESS_FEATURES) {
+    showToast(`Add up to ${MAX_MOBILITY_ACCESS_FEATURES} mobility accessibility features.`);
     return null;
   }
   return features;
@@ -690,17 +690,17 @@ function communityFeatureTags(placeId) {
 function renderCommunityFeatureTags(placeId, { limit = Infinity, showCounts = false } = {}) {
   const tags = communityFeatureTags(placeId).slice(0, limit);
   if (!tags.length) return "";
-  return `<ul class="access-feature-tags" aria-label="Community-reported other accessibility features">${tags.map(([feature, count]) => `
+  return `<ul class="access-feature-tags" aria-label="Community-reported mobility accessibility features">${tags.map(([feature, count]) => `
     <li>${safeText(feature)}${showCounts ? ` <span aria-label="reported by ${count} ${count === 1 ? "person" : "people"}">${count}</span>` : ""}</li>`).join("")}</ul>`;
 }
 
 function renderFeatureTagPicker() {
   return `
     <fieldset class="feature-tag-picker">
-      <legend>Other accessibility features <span class="optional">(optional)</span></legend>
-      <p id="other-features-help">Add features you observed that are not covered by the rating questions. Separate multiple features with commas or new lines. Up to ${MAX_OTHER_ACCESS_FEATURES} features, ${MAX_ACCESS_FEATURE_LENGTH} characters each. Do not include personal information.</p>
-      <label for="review-other-features">Features observed</label>
-      <textarea id="review-other-features" name="features_text" rows="3" maxlength="500" aria-describedby="other-features-help" placeholder="Example: Pool lift, adjustable-height table"></textarea>
+      <legend>Mobility accessibility features <span class="optional">(optional)</span></legend>
+      <p id="mobility-features-help">Add mobility features you observed that are not already covered by the rating questions. Separate multiple features with commas or new lines. Up to ${MAX_MOBILITY_ACCESS_FEATURES} features, ${MAX_ACCESS_FEATURE_LENGTH} characters each. Do not include personal information.</p>
+      <label for="review-mobility-features">Mobility features observed</label>
+      <textarea id="review-mobility-features" name="features_text" rows="3" maxlength="500" aria-describedby="mobility-features-help" placeholder="Example: Adjustable-height table, cane holder"></textarea>
     </fieldset>`;
 }
 
@@ -709,14 +709,14 @@ function renderRatingRows(placeId) {
   return entries.length
     ? entries.map((entry) => {
       const assessment = calculateAssessment(entry);
-      const otherFeatureTags = renderCommunityFeatureTagsForEntry(entry.features);
+      const mobilityFeatureTags = renderCommunityFeatureTagsForEntry(entry.features);
       return `
         <article class="business-review">
           <div class="business-review-heading"><strong>${assessment.score === null ? "Assessment in progress" : renderAccessStars(assessment.score)}</strong><span>Community report</span></div>
           <small class="assessment-coverage">${assessment.assessedItems} of 7 checklist areas assessed</small>
           ${assessment.notWheelchairAccessible ? `<p class="access-warning"><strong>Not wheelchair accessible.</strong> A required ramp or elevator was reported missing.</p>` : ""}
           ${renderAssessmentResponses(entry)}
-          ${otherFeatureTags ? `<div class="rating-feature-tags"><strong>Other features observed</strong>${otherFeatureTags}</div>` : ""}
+          ${mobilityFeatureTags ? `<div class="rating-feature-tags"><strong>Mobility features observed</strong>${mobilityFeatureTags}</div>` : ""}
           <p>${entry.note ? safeText(entry.note) : "No written note was added."}</p>
         </article>`;
     }).join("")
@@ -726,7 +726,7 @@ function renderRatingRows(placeId) {
 function renderCommunityFeatureTagsForEntry(features) {
   const validFeatures = normalizeAccessFeatures(features);
   if (!validFeatures.length) return "";
-  return `<ul class="access-feature-tags" aria-label="Other accessibility features reported with this rating">${validFeatures.map((feature) => `<li>${safeText(feature)}</li>`).join("")}</ul>`;
+  return `<ul class="access-feature-tags" aria-label="Mobility accessibility features reported with this rating">${validFeatures.map((feature) => `<li>${safeText(feature)}</li>`).join("")}</ul>`;
 }
 
 function reportsForPlace(place) {
@@ -1232,9 +1232,9 @@ function openPlace(placeId) {
           ${accessWarning}
           ${description}
           <section class="community-feature-section" aria-labelledby="community-features-title">
-            <h3 class="business-section-title" id="community-features-title">Other accessibility features</h3>
-            ${featureTags || `<p class="feature-empty">No other accessibility features have been reported yet.</p>`}
-            <p class="feature-disclaimer">Other features are entered by community members, are not included in the access rating score, and haven’t been independently verified. Confirm features with the business before visiting.</p>
+            <h3 class="business-section-title" id="community-features-title">Mobility accessibility features</h3>
+            ${featureTags || `<p class="feature-empty">No mobility accessibility features have been reported yet.</p>`}
+            <p class="feature-disclaimer">Mobility features are entered by community members, are not included in the access rating score, and haven’t been independently verified. Confirm features with the business before visiting.</p>
           </section>
           ${renderPlaceReports(place)}
           <h3 class="business-section-title">Accessibility checklist results</h3>
@@ -1313,7 +1313,7 @@ async function addRating(placeId, assessment, features, note, files) {
       const featureSchemaError = /features|ratings_features_check/i.test(`${error.message || ""} ${error.details || ""}`)
         || (features.length > 0 && error.code === "42501");
       showToast(featureSchemaError
-        ? "Run the updated Supabase schema before saving other accessibility features."
+        ? "Run the updated Supabase schema before saving mobility accessibility features."
         : "Your accessibility rating could not be saved. Please try again.");
       return;
     }
@@ -1951,7 +1951,7 @@ elements.detailContent.addEventListener("submit", (event) => {
     showToast("Please answer each checklist question, or choose Not sure.");
     return;
   }
-  const features = parseOtherAccessFeatures(formData.get("features_text"));
+  const features = parseMobilityAccessFeatures(formData.get("features_text"));
   if (features === null) return;
   const note = formData.get("note");
   const files = getPhotoFiles(formData);
