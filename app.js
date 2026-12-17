@@ -498,7 +498,7 @@ function updateMobilityFeatureEditor(form, features) {
     }));
     tagList.hidden = normalized.length === 0;
   }
-  if (count) count.textContent = `${normalized.length} of ${MAX_MOBILITY_ACCESS_FEATURES} tags added`;
+  if (count) count.textContent = `${normalized.length} of ${MAX_MOBILITY_ACCESS_FEATURES} features added`;
   const atLimit = normalized.length >= MAX_MOBILITY_ACCESS_FEATURES;
   if (addButton) addButton.disabled = atLimit;
 }
@@ -760,15 +760,15 @@ function renderFeatureTagPicker() {
   return `
     <fieldset class="feature-tag-picker">
       <legend>Mobility accessibility features <span class="optional">(optional)</span></legend>
-      <p id="mobility-features-help">Type a mobility feature you observed that is not already covered by the rating questions, then press Enter or Add tag. Add up to ${MAX_MOBILITY_ACCESS_FEATURES} tags, ${MAX_ACCESS_FEATURE_LENGTH} characters each. Do not include personal information.</p>
+      <p id="mobility-features-help">Type a mobility feature you observed that is not already covered by the rating questions, then press Enter or Add feature. Add up to ${MAX_MOBILITY_ACCESS_FEATURES} features, ${MAX_ACCESS_FEATURE_LENGTH} characters each. Do not include personal information.</p>
       <label for="review-mobility-feature-input">Add a mobility feature</label>
       <div class="mobility-feature-entry">
         <input class="mobility-feature-input" id="review-mobility-feature-input" type="text" maxlength="${MAX_ACCESS_FEATURE_LENGTH}" autocomplete="off" enterkeyhint="done" aria-describedby="mobility-features-help mobility-feature-count" placeholder="Example: Adjustable-height table">
-        <button class="mobility-feature-add" type="button" aria-controls="review-mobility-feature-tags"><span aria-hidden="true">＋</span> Add tag</button>
+        <button class="mobility-feature-add" type="button" aria-controls="review-mobility-feature-tags"><span aria-hidden="true">＋</span> Add feature</button>
       </div>
       <input id="review-mobility-features" name="features_text" type="hidden" value="">
       <ul class="mobility-feature-editor-tags" id="review-mobility-feature-tags" aria-label="Mobility features added" hidden></ul>
-      <p class="mobility-feature-count" id="mobility-feature-count" role="status" aria-live="polite" aria-atomic="true">0 of ${MAX_MOBILITY_ACCESS_FEATURES} tags added</p>
+      <p class="mobility-feature-count" id="mobility-feature-count" role="status" aria-live="polite" aria-atomic="true">0 of ${MAX_MOBILITY_ACCESS_FEATURES} features added</p>
     </fieldset>`;
 }
 
