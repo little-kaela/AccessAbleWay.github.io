@@ -5,8 +5,19 @@ create table if not exists public.ratings (
   note text not null default '' check (char_length(note) <= 240),
   photo_paths text[] not null default '{}' check (cardinality(photo_paths) <= 3),
   features text[] not null default '{}' check (
-    cardinality(features) <= 10
+    cardinality(features) <= 11
     and features <@ array[
+      'Wheelchair-accessible tables or desks',
+      'Wheelchair seating with companion space',
+      'Low service or check-in counter',
+      'Controls within seated reach',
+      'Cane or crutch holder',
+      'Walker or wheelchair storage area',
+      'Firm, even walking surfaces',
+      'Handrails along walking routes',
+      'Low or beveled thresholds',
+      'Mobility-device charging outlet',
+      'Wheelchair or scooter available to borrow',
       'Assistive listening',
       'Captions available',
       'ASL interpreting',
@@ -39,8 +50,19 @@ alter table public.ratings
 
 alter table public.ratings
   add column if not exists features text[] not null default '{}' check (
-    cardinality(features) <= 10
+    cardinality(features) <= 11
     and features <@ array[
+      'Wheelchair-accessible tables or desks',
+      'Wheelchair seating with companion space',
+      'Low service or check-in counter',
+      'Controls within seated reach',
+      'Cane or crutch holder',
+      'Walker or wheelchair storage area',
+      'Firm, even walking surfaces',
+      'Handrails along walking routes',
+      'Low or beveled thresholds',
+      'Mobility-device charging outlet',
+      'Wheelchair or scooter available to borrow',
       'Assistive listening',
       'Captions available',
       'ASL interpreting',
@@ -54,13 +76,23 @@ alter table public.ratings
     ]
   );
 
--- Replace the retired physical-access tags with features not scored by the checklist.
--- Existing retired values are removed because the checklist now reports those details.
+-- Preserve recognized legacy tags while allowing the current mobility-focused set.
 update public.ratings
 set features = coalesce((
   select array_agg(feature order by position)
   from unnest(features) with ordinality as selected(feature, position)
   where feature = any(array[
+    'Wheelchair-accessible tables or desks',
+    'Wheelchair seating with companion space',
+    'Low service or check-in counter',
+    'Controls within seated reach',
+    'Cane or crutch holder',
+    'Walker or wheelchair storage area',
+    'Firm, even walking surfaces',
+    'Handrails along walking routes',
+    'Low or beveled thresholds',
+    'Mobility-device charging outlet',
+    'Wheelchair or scooter available to borrow',
     'Assistive listening',
     'Captions available',
     'ASL interpreting',
@@ -77,8 +109,19 @@ set features = coalesce((
 alter table public.ratings drop constraint if exists ratings_features_check;
 alter table public.ratings
   add constraint ratings_features_check check (
-    cardinality(features) <= 10
+    cardinality(features) <= 11
     and features <@ array[
+      'Wheelchair-accessible tables or desks',
+      'Wheelchair seating with companion space',
+      'Low service or check-in counter',
+      'Controls within seated reach',
+      'Cane or crutch holder',
+      'Walker or wheelchair storage area',
+      'Firm, even walking surfaces',
+      'Handrails along walking routes',
+      'Low or beveled thresholds',
+      'Mobility-device charging outlet',
+      'Wheelchair or scooter available to borrow',
       'Assistive listening',
       'Captions available',
       'ASL interpreting',
@@ -153,18 +196,19 @@ create policy "Anyone can submit valid ratings"
     and char_length(note) <= 240
     and length(btrim(place_id)) > 0
     and cardinality(photo_paths) <= 3
-    and cardinality(features) <= 10
+    and cardinality(features) <= 11
     and features <@ array[
-      'Assistive listening',
-      'Captions available',
-      'ASL interpreting',
-      'Braille or tactile signage',
-      'Large-print materials',
-      'Sensory-friendly hours',
-      'Quiet or low-sensory space',
-      'Audio description',
-      'Service-animal relief area',
-      'Mobility-device loan'
+      'Wheelchair-accessible tables or desks',
+      'Wheelchair seating with companion space',
+      'Low service or check-in counter',
+      'Controls within seated reach',
+      'Cane or crutch holder',
+      'Walker or wheelchair storage area',
+      'Firm, even walking surfaces',
+      'Handrails along walking routes',
+      'Low or beveled thresholds',
+      'Mobility-device charging outlet',
+      'Wheelchair or scooter available to borrow'
     ]
     and ramp_required in ('yes', 'no', 'not_sure')
     and (
